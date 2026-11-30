@@ -1,0 +1,12 @@
+title: ADAS · QCar 1
+description: Documentación y reporte del proyecto terminal de asistencia a la conducción a escala.
+lang: es-MX
+theme: just-the-docs
+color_scheme: light
+search_enabled: true
+heading_anchors: true
+nav_sort: case_insensitive
+back_to_top: true
+back_to_top_text: Volver arriba
+footer_content: "Universidad Iberoamericana · Ingeniería Mecatrónica y Sistemas Ciberfísicos · 2026"
+exclude: [README.md, Gemfile, Gemfile.lock, vendor]
