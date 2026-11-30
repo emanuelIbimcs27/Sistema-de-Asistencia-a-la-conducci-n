@@ -1,0 +1,45 @@
+// ADAS / IBERO: visual identity, responsive layout, accessible contrast.
+:root { --q-ink:#142d3b; --q-accent:#a82034; --q-teal:#12696b; --q-muted:#526575; --q-line:#dce5e9; }
+.side-bar { background:#f3f6f8; border-right:1px solid var(--q-line); }
+.site-title { color:var(--q-ink); font-weight:800; letter-spacing:-.045em; }
+.main-content { color:var(--q-ink); }
+.main-content h1 { color:var(--q-ink); font-weight:800; letter-spacing:-.045em; line-height:1.12; }
+.main-content h2 { color:var(--q-ink); margin-top:2.2rem; padding-bottom:.35rem; border-bottom:1px solid var(--q-line); letter-spacing:-.025em; }
+.main-content h3 { color:var(--q-teal); font-weight:700; }
+.main-content p,.main-content li { line-height:1.7; }
+.main-content a,.nav-list .nav-list-link,.site-footer a { color:#a82034; }
+.nav-list .nav-list-link.active { color:#142d3b; font-weight:700; background:linear-gradient(90deg,#e2ebef,transparent); }
+.main-content figure { margin:1.5rem 0; }
+.main-content figure img { display:block;width:100%;height:auto;border:1px solid var(--q-line);border-radius:12px;box-shadow:0 5px 18px #142d3b0c; }
+.main-content figcaption { font-size:.8rem;color:var(--q-muted);margin-top:.6rem;line-height:1.5; }
+.main-content table {font-size:.84rem;}
+.main-content th { background:#e9f0f3; color:var(--q-ink); }
+.q-kicker {font-size:.73rem;letter-spacing:.14em;text-transform:uppercase;color:var(--q-accent);font-weight:800;}
+.q-hero {padding:clamp(1.2rem,4vw,2.6rem);background:linear-gradient(135deg,#142d3b,#1e5963);border-radius:18px;color:#fff;margin:0 0 1.8rem;position:relative;overflow:hidden;}
+.q-hero .q-kicker {color:#ffd6d9;}
+.main-content .q-hero h1 {color:#fff;margin:.5rem 0 1rem;font-size:clamp(1.8rem,4vw,2.65rem);}
+.q-hero p {color:#f2f8fa;max-width:64ch;}
+.q-actions {display:flex;flex-wrap:wrap;gap:.65rem;margin:1rem 0;}
+.main-content .q-button {display:inline-block;border:1px solid #b9ccd1;border-radius:8px;padding:.6rem 1rem;font-weight:700;text-decoration:none;}
+.main-content .q-primary {color:white;background:#a82034;border-color:#a82034;}
+.main-content .q-hero .q-button:not(.q-primary){color:white;border-color:#c2d6da;}
+.q-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:1.3rem 0;}
+.q-tile {border:1px solid var(--q-line);border-radius:12px;background:#fff;padding:1rem;box-shadow:0 3px 10px #142d3b08;}
+.q-tile strong {display:block;color:var(--q-ink);font-size:1.03rem;}
+.q-tile p {font-size:.86rem;margin:.4rem 0;}
+.q-stat {font-size:1.7rem;font-weight:800;color:var(--q-teal);letter-spacing:-.04em;}
+.q-label {display:block;font-size:.76rem;color:var(--q-muted);line-height:1.4;}
+.q-note {border-left:4px solid var(--q-accent);background:#f8f2f3;padding:1rem;margin:1.4rem 0;border-radius:0 9px 9px 0;}
+.q-steps {border-left:2px solid var(--q-line);padding-left:1rem;margin:1.5rem 0;}
+@media(max-width:600px){.q-grid{grid-template-columns:1fr;}.q-hero{padding:1.2rem;}}
+
+// Evidence cards and responsive embedded/local videos (V3).
+.q-video { position:relative; width:100%; height:0; padding-bottom:56.25%; background:#142d3b; border-radius:12px; overflow:hidden; }
+.q-video iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+.q-media { border:1px solid var(--q-line); border-radius:12px; overflow:hidden; margin:1.5rem 0; background:#fff; }
+.q-media video { display:block; width:100%; height:auto; max-height:70vh; background:#142d3b; }
+.q-media p { font-size:.85rem; padding:.8rem 1rem; margin:0; color:var(--q-muted); }
+.q-media-caption { color:var(--q-muted); font-size:.82rem; margin:.6rem 0 1.2rem; }
+.main-content .q-evidence { padding:.7rem; border:1px solid var(--q-line); background:#f7f9fa; border-radius:12px; }
+.main-content .q-evidence img { background:#fff; object-fit:contain; box-shadow:none; border-radius:6px; }
+.main-content .q-evidence a:focus-visible { outline:3px solid var(--q-teal); }
