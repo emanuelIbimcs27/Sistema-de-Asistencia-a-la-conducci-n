@@ -1,50 +1,50 @@
 ---
 layout: default
-title: Percepción por cámara
-parent: Documentación
+title: "Percepción por cámara"
 nav_order: 30
+parent: "Documentación"
 ---
 
-# De una imagen del QCar a una detección con distancia
+# Percepción por cámara
+## Adquisición de cámara y profundidad
+<figure class="q-evidence"><a href="{{ '/assets/capturas/01-rgb-depth.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/capturas/01-rgb-depth.png' | relative_url }}" alt="Captura 01 · Adquisición RGB-D"></a><figcaption><strong>Captura 01 · Adquisición RGB-D.</strong> Video3D Initialize y las dos instancias Video3D Capture entregan rgb_frame y depth_frame; new_rgb e intrínsecos se distribuyen mediante etiquetas. Video3D Extrinsics publica ext. La anotación menciona 30 fps y 1280 × 720; el servidor Python está configurado para 640 × 480. Verificar los parámetros efectivos y el redimensionamiento, no asumir que ambos formatos son iguales. Seleccionar para ampliar.</figcaption></figure>
 
-El control necesita saber qué señal se aproxima y a qué distancia está. El detector reconoce la clase y delimita el objeto en la imagen RGB. Después, Simulink relaciona cada caja con la profundidad para decidir cuándo intervenir.
+## Flujo de inferencia
+RGB-D adquirido en Simulink → JPEG (servidor configurado para 640×480) → TCP 18006 → decodificación → RGB/resize 640×640 → tensor float32 [1,3,640,640] → ONNX Runtime CUDA → filtro de confianza 0.40 y NMS IoU 0.45 → hasta 10 cajas → TCP 18007 → Simulink → ADD DISTANCE.
 
-## Qué viaja por la red
+`servidor_qcar_best2_jpeg.py` reconstruye JPEG a partir de marcadores SOI/EOI, mantiene el cuadro más reciente, utiliza CUDA sin fallback y devuelve diez objetos con seis valores float32. El servidor no obtiene la profundidad directamente. Simulink calcula la distancia mediante intrínsecos RGB y profundidad y produce la matriz 7×10.
 
-| Etapa | Formato | Función |
+## Integración de inferencia y profundidad
+<figure class="q-evidence"><a href="{{ '/assets/capturas/02-deteccion-distancia.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/capturas/02-deteccion-distancia.png' | relative_url }}" alt="Captura 02 · Detección y distancia"></a><figcaption><strong>Captura 02 · Detección y distancia.</strong> OBJECT DETECTION transforma rgb_frame en inference. ADD DISTANCE recibe inference, depth_frame, intrin_rgb e intrin_depth y produce matrix_detection; los displays inferiores son instrumentos de diagnóstico, no la ruta de control. Seleccionar para ampliar.</figcaption></figure>
+
+| Fila | Variable | Unidad |
 |---|---|---|
-| Simulink → PC, TCP 18006 | Flujo de imágenes JPEG de 640 × 480 px | El servidor delimita cada JPEG por sus marcadores y conserva el completo más reciente para reducir la acumulación de fotogramas antiguos. |
-| PC → modelo ONNX | Tensor RGB `float32[1,3,640,640]` | OpenCV decodifica a BGR. El preprocesamiento convierte a RGB, estira la imagen a 640 × 640 y divide las intensidades entre 255. |
-| PC → Simulink, TCP 18007 | 240 bytes por resultado | Diez registros de seis valores `float32` little-endian. Cada registro contiene clase, confianza, x1, y1, x2, y2. |
-| Interior de Simulink | `single[6,10]` y después `single[7,10]` | Cada columna representa un objeto. La función `addDepth` incorpora la distancia en la séptima fila. |
+| 1 | Clase ID | entero representado numéricamente |
+| 2 | Confianza | 0–1 |
+| 3–6 | x1, y1, x2, y2 | píxeles |
+| 7 | Distancia | m |
 
-El servidor `servidor_qcar_best2_jpeg.py` toma la clase de mayor puntuación por candidato. Filtra por confianza mínima de 0.40, aplica supresión de cajas superpuestas con umbral IoU de 0.45 y conserva hasta diez detecciones ordenadas por confianza. Las coordenadas regresan al tamaño RGB original. Las filas sobrantes del arreglo en Python se rellenan con ceros. Una confianza de cero identifica la columna vacía en Simulink, incluso cuando el ID cero es una clase válida.
+La clase cero es válida; una columna vacía se reconoce por su confianza. Las distancias inválidas deben filtrarse antes de usar la detección.
+## Clases verificadas del notebook
+| ID | Clase |
+|---:|---|
+| 0 | amarillo |
+| 1 | cone |
+| 2 | rojo |
+| 3 | round |
+| 4 | speed20 |
+| 5 | speed50 |
+| 6 | stop |
+| 7 | verde |
+| 8 | yield |
 
-## Cómo se incorpora la profundidad
+<div class="q-note"><strong>Verificación pendiente:</strong> el comentario de postprocesado del servidor menciona salida 11×8400 (siete clases), mientras el notebook final enumera nueve clases (cuatro coordenadas + nueve scores = 13). El ONNX binario no fue adjuntado. Confirmar `session.get_outputs()` y el orden de clases antes de ejecutar; el postprocesado toma las columnas 4 en adelante dinámicamente.</div>
 
-`addDepth(detections, depth, Kc, Kd)` recibe la imagen de profundidad cruda en metros y las matrices intrínsecas RGB y de profundidad. Recorta los bordes de cada caja y proyecta la región interior entre las dos imágenes. Esto reduce la influencia del fondo alrededor de la señal. El bloque identifica el grupo de distancias más frecuente dentro del intervalo confiable y promedia las muestras próximas a ese grupo.
+<figure><a href="{{ '/assets/adas-v2/detector.jpg' | relative_url }}"><img loading="lazy" src="{{ '/assets/adas-v2/detector.jpg' | relative_url }}" alt="Métricas reportadas de detección, lámina 28"></a><figcaption>Métricas reportadas de detección, lámina 28 · Presentación final del proyecto. Seleccionar para ampliar.</figcaption></figure>
 
-| Fila 7 | Lectura |
-|---|---|
-| 0 | Columna sin detección |
-| Distancia positiva en el intervalo de medición | Profundidad de la región del objeto, en metros |
-| 99 | Predominio de muestras por encima del rango confiable de 4 m |
-| −1 | Datos insuficientes para estimar la distancia |
+## Métricas y versiones
+La lámina 28 informa precisión 0.970, recall 0.987, mAP50 0.991 y 9.2 ms por imagen. En las salidas del notebook adjunto, la evaluación test de 339 imágenes/443 instancias arroja mAP50 0.985 tanto PT como ONNX; mAP50–95 0.800 y 0.799, respectivamente. La evaluación ONNX guardada se ejecutó en CPU (~348.9 ms de inferencia por imagen), no equivale a la latencia del servidor CUDA. Identificar el run y el split antes de combinar resultados.
+## Evidencia experimental de percepción
+<div class="q-media"><video controls playsinline preload="none" poster="{{ '/assets/videos/deteccion-senales.jpg' | relative_url }}" aria-label="Detección de objetos durante el recorrido"><source src="{{ '/assets/videos/deteccion-senales.mp4' | relative_url }}" type="video/mp4">Tu navegador no admite el video HTML5.</video><p><strong>Detección de objetos durante el recorrido</strong> · 26.8 s. La edición presenta la vista frontal y el detalle de la caja, clase y confianza para señales y semáforos. La detección visible no implica por sí sola una intervención correcta. <a href="{{ '/assets/videos/deteccion-senales.mp4' | relative_url }}">Abrir MP4</a></p></div>
 
-El bloque incluye un respaldo geométrico específico para el cono cuando su caja tiene ancho suficiente. Su salida de diagnóstico `dbg` permite contrastar la región proyectada, la cantidad de píxeles válidos y los percentiles de profundidad.
-
-## Montaje y primera comprobación
-
-1. Colocar el detector ONNX en el equipo de inferencia. El nombre por defecto es `qcar_v2_roundcdmx_best_2.onnx`. El archivo de pesos es un insumo independiente del script.
-2. Preparar NumPy, OpenCV y ONNX Runtime con soporte CUDA. La versión entregada detiene el arranque si el proveedor CUDA falta o si la entrada del modelo tiene otro tipo o dimensiones.
-3. Ejecutar el servidor desde el directorio que contiene los pesos. El argumento `--model` también acepta una ruta. La opción `--no-display` permite operar sin ventana de imagen.
-
-   ```bash
-   python servidor_qcar_best2_jpeg.py --model qcar_v2_roundcdmx_best_2.onnx
-   ```
-
-4. Apuntar ambos Stream Client de Simulink a la IP del servidor. Tras el calentamiento, comprobar la conexión JPEG en 18006 y la de retorno en 18007. Durante una detección, verificar primero la confianza y los bordes de la caja, y después la fila 7 con el objeto a una distancia conocida.
-
-Una figura que reúna el fotograma con la caja detectada, la columna correspondiente y el objeto físico explica el paso de píxeles a metros. Para documentar latencia, usar fotogramas o registros de la misma ejecución y distinguir tiempo de inferencia, transporte y período completo del lazo.
-
-<figure><img src="{{ '/assets/figuras/deteccion.jpg' | relative_url }}" alt="Visualización del detector en la pista del QCar"><figcaption>Detección en pista documentada en la lámina 28.</figcaption></figure>
+El recorrido original se conserva en [Evidencias experimentales]({{ '/docs/evidencias.html' | relative_url }}).

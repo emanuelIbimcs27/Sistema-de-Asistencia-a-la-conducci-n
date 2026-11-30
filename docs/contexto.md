@@ -6,17 +6,18 @@ parent: "Reporte"
 ---
 
 # Contexto y problemática
+La movilidad urbana combina reglas de circulación, interacciones y decisiones bajo incertidumbre. Las personas con poca experiencia pueden dedicar más atención a la operación del vehículo y tener menos capacidad disponible para anticipar riesgos. Un sistema que detecta el entorno, interpreta la aproximación a una señal y brinda apoyo oportuno puede reducir algunos errores; no sustituye la formación vial ni la supervisión humana.
 
-Un conductor que se aproxima a un cruce debe identificar la señal, interpretar a quién corresponde el paso y ajustar el pedal mientras conserva el carril. Una cámara puede reconocer un alto aunque el vehículo ya esté frenando correctamente. Para decidir cuándo intervenir también hacen falta la distancia a la señal y la evolución del movimiento.
+## Evidencia del proyecto
+La presentación (láminas 2–3) cita 1,811,431 sanciones Fotocívicas entre enero y junio de 2025, con 1,185,257 por velocidad (65.4%). Estas cifras describen sanciones, no accidentes ni necesariamente conductores únicos. Debe consultarse la fuente primaria y no extrapolarse el total a principiantes.
 
-El proyecto toma como referencia escenarios urbanos de la CDMX y los reproduce en una pista de laboratorio. El usuario de diseño es un conductor principiante. La pregunta experimental es si el prototipo puede anticipar una maniobra de riesgo, actuar sobre el vehículo y devolver el mando una vez superada la situación.
+- [SSC CDMX: Fotocívicas enero-junio 2025](https://www.ssc.cdmx.gob.mx/storage/app/media/Transito/Actualizaciones/Infracciones-Fotocivicas-062025.pdf)
+- [OMS: Global status report on road safety 2023](https://www.who.int/publications/i/item/9789240086517)
+- [SEMOVI: preguntas sobre Fotocívicas](https://www.semovi.cdmx.gob.mx/tramites-y-servicios/vehiculos-particulares/fotocivicas/preguntas-frecuentes-sobre-fotocivicas)
+- [NHTSA: riesgo e inexperiencia](https://www.nhtsa.gov/book/countermeasures-that-work/young-drivers/understanding-problem)
 
 ## Pregunta de investigación
+¿Cómo desarrollar un sistema de asistencia activo que intervenga en la velocidad, frenado y dirección para reducir infracciones viales de conductores con poca experiencia?
 
-¿Cómo desarrollar un sistema de asistencia activa de nivel 2 capaz de intervenir en el frenado, la velocidad y la dirección para reducir infracciones de conductores con poca experiencia?
-
-## Justificación y alcance
-
-El QCar permite repetir la aproximación al mismo alto con el mismo mapa y comparar recorridos con y sin intervención. Un volante y dos pedales mantienen al conductor dentro del lazo de control. El circuito incluye límites de velocidad, alto, ceda el paso, glorieta y semáforos. La validación documentada abarca una pista y un conductor. La denominación de nivel 2 expresa la función de asistencia supervisada que se tomó como objetivo de diseño.
-
-*Fuente del proyecto: presentación final, láminas 2–10 y 18.*
+## Delimitación
+Se analizan alto, semáforo, ceda, glorieta, límites 20/50 y desviación de carril. La pista no reproduce tráfico mixto, peatones reales ni todas las condiciones de CDMX. La prueba utiliza un conductor y no permite inferencias estadísticas para la población objetivo.

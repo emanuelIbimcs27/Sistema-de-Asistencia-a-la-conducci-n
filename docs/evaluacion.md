@@ -6,41 +6,45 @@ parent: "Reporte"
 ---
 
 # Pruebas, resultados y límites
+## Protocolo experimental
 
-Se usaron vueltas de meta a meta sobre la misma ruta. La evaluación del comportamiento en pista y la validación fuera de línea de las redes emplean unidades distintas.
+<figure><a href="{{ '/assets/adas-v2/protocolo.jpg' | relative_url }}"><img loading="lazy" src="{{ '/assets/adas-v2/protocolo.jpg' | relative_url }}" alt="Reglas de evaluación y casos A/B/C, lámina 35"></a><figcaption>Reglas de evaluación y casos A/B/C, lámina 35 · Presentación final del proyecto. Seleccionar para ampliar.</figcaption></figure>
 
-| Caso | Vueltas previstas | Condición | Pregunta |
-|---|---:|---|---|
-| A | 20 | Conductor infractor, detección sin intervención | ¿Qué infracciones ocurren con el conductor al mando? |
-| B | 20 | Conductor infractor, asistencia activa | ¿Cuántas infracciones persisten al intervenir? |
-| C | 10 | Conducción correcta, asistencia activa | ¿Cuántas veces interviene innecesariamente? |
+| Caso | Vueltas | Condición |
+|---|---:|---|
+| A | 20 | Conductor infractor, sin intervención |
+| B | 20 | Conductor infractor, con intervención |
+| C | 10 | Conductor que respeta, sistema activo |
+VICON y los datos de detección se usan como referencia de eventos. La presentación define alto respetado si se detiene al menos 0.5 s cerca del poste (≤2 m), aunque la maniobra de control pretende 2 s; ceda/glorieta se evalúan por paso a ≤0.556 m/s; velocidad por exceso continuo >0.3 s; rojo al cruzar línea; invasión de carril ≥0.1 s en T1–T3. Las reglas son criterios de laboratorio y no equivalen a la totalidad del reglamento.
 
-## Cómo se juzgó una maniobra
+## Instrumentación para validación
+<figure class="q-evidence"><a href="{{ '/assets/capturas/06-registro-semaforos.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/capturas/06-registro-semaforos.png' | relative_url }}" alt="Captura 06 · Registro dedicado a semáforos"></a><figcaption><strong>Captura 06 · Registro dedicado a semáforos.</strong> El Mux reúne tiempo, pose VICON, velocidad, pedal, motorCMD, modo, bandera/probabilidad/color/distancia del semáforo, estado de infracción, thr_rna, alerta y guion1. Los valores se convierten a double antes de Host Disk. guion1 aparece en 0; se configura según el caso de prueba. Seleccionar para ampliar.</figcaption></figure>
+<figure class="q-evidence"><a href="{{ '/assets/capturas/07-registro-validacion.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/capturas/07-registro-validacion.png' | relative_url }}" alt="Captura 07 · Registro general de validación"></a><figcaption><strong>Captura 07 · Registro general de validación.</strong> La rama agrupa señales de conducción, predicción, carril, límites de velocidad y batería, además de guion. El aspecto atenuado de la captura exige confirmar que esta rama está habilitada en cada ejecución. No equivale a verificar que se escribió un archivo MAT. Seleccionar para ampliar.</figcaption></figure>
 
-La posición de VICON ubica los cruces respecto a la pista. Para el semáforo se combina la posición de cruce con el color que registró el detector. En alto, el juez busca una detención de al menos 0.5 s a ≤ 2 m del poste. En ceda y glorieta cuenta el cruce por encima de 0.556 m/s. Para velocidad exige más de 0.3 s consecutivos sobre el límite. Para carril, al menos 0.1 s de invasión en los tramos T1–T3. **La duración mínima del juez y la consigna de detención del controlador representan dos criterios distintos.**
-
-<figure><img src="{{ '/assets/figuras/evaluacion.jpg' | relative_url }}" alt="Ubicación de señalamientos y zonas de evaluación del recorrido"><figcaption>Geometría empleada para valorar cada pasada. Presentación final, lámina 35.</figcaption></figure>
+Los registros de evaluación (Host Disk) son distintos del formato de exportación de datasets de detección. Verificar número y orden de columnas antes de procesar un MAT.
 
 ## Resultados reportados
+<div class="q-grid"><div class="q-tile"><span class="q-stat">20/20 → 0/16</span><span class="q-label">Infracciones de alto, denominadores distintos</span></div><div class="q-tile"><span class="q-stat">20/20 → 3/20</span><span class="q-label">Cruces en rojo</span></div><div class="q-tile"><span class="q-stat">0.865 ± .005</span><span class="q-label">F1 red de señalamientos</span></div><div class="q-tile"><span class="q-stat">0.789 ± .023</span><span class="q-label">F1 macro red de semáforo</span></div></div>
+La lámina 38 registra una intervención innecesaria de 50 oportunidades en conductor correcto. No debe interpretarse como una intervención de 50 vueltas. No se proporcionaron aquí registros MAT de evaluación ni datos crudos para recalcular métricas. El alto tiene 16 oportunidades válidas en B, frente a 20 en A; documentar exclusiones antes de comparar tasas y no atribuir las cuatro faltantes a éxitos.
 
-| Indicador | Resultado | Lectura |
-|---|---:|---|
-| Alto | A: 20/20 · B: 0/16 | Se evaluaron 16 oportunidades con asistencia. La presentación no explica las cuatro oportunidades de diferencia. |
-| Cruce en rojo | A: 20/20 · B: 3/20 | La proporción observada pasó del 100 % al 15 % en este recorrido. |
-| Intervención innecesaria con conducción correcta | 1 de 50 | La lámina 38 presenta el cociente sin desglosar las 50 observaciones. El protocolo de C contempla 10 vueltas. |
-| Red de señalamientos | F1 por pasada 0.865 ± 0.005 | Resumen presentado para el predictor. |
-| Red de semáforos | F1 macro 0.789 ± 0.023 | Promedio entre clases. Los dos F1 miden tareas distintas. |
+| Meta | Resultado reportado | Interpretación |
+|---|---|---|
+| mAP50 ≥0.90 | 0.991 diapositiva; 0.985 test notebook | Cumple en ambos registros, versiones distintas |
+| F1 ≥0.90 | 0.865 / 0.789 | No cumple meta global |
+| Reducción ≥50% | alto y rojo mejoran | Evidencia parcial; no generalizar a todas las infracciones |
+| Latencia ≤200 ms | no consta medición global en fuente final | Pendiente contrastar |
+| RMSE ≤5 cm / cero cruces | gráfica sin datos numéricos suficientes aquí | Pendiente verificar |
 
-Los conteos de pista proceden de las láminas 35 y 38. No se adjuntaron las trazas A/B/C que permitirían reconstruir cada evento de esta tabla.
 
-## Interacción por voz
+<figure><a href="{{ '/assets/adas-v2/prueba.jpg' | relative_url }}"><img loading="lazy" src="{{ '/assets/adas-v2/prueba.jpg' | relative_url }}" alt="Evidencia cualitativa, lámina 37"></a><figcaption>Evidencia cualitativa, lámina 37 · Presentación final del proyecto. Seleccionar para ampliar.</figcaption></figure>
 
-La lámina 33 reporta 90 detecciones de la frase de activación en 100 intentos. En 60 minutos de prueba se observaron cero falsas activaciones entre 584 frases. De los 100 intentos del protocolo de comandos se excluyeron tres y se agotó el tiempo en 35. En los 62 restantes se ejecutaron correctamente 45 órdenes (72.6 %). Activar acertó 22/25 y desactivar 23/37. En siete ocasiones el sistema interpretó «desactiva» como «activa». La latencia mediana voz–modo fue de 1.61 s, con p95 de 2.31 s en 56 órdenes. Estos denominadores son necesarios para interpretar qué comportamiento cubre cada porcentaje.
-
-<figure><img src="{{ '/assets/figuras/conductor.jpg' | relative_url }}" alt="Prueba del puesto de conducción y del QCar en pista"><figcaption>Demostración del sistema con un conductor. Fotograma de la lámina 37.</figcaption></figure>
+<figure><a href="{{ '/assets/adas-v2/resultados.jpg' | relative_url }}"><img loading="lazy" src="{{ '/assets/adas-v2/resultados.jpg' | relative_url }}" alt="Resultados y limitaciones, lámina 38"></a><figcaption>Resultados y limitaciones, lámina 38 · Presentación final del proyecto. Seleccionar para ampliar.</figcaption></figure>
 
 ## Limitaciones y trabajo futuro
+Un conductor, pista sin tráfico real, datos de semáforo de pocas vueltas, errores de clasificación y pérdida de señales en curvas. Se necesita ampliar participantes, escenarios intermedios y sesiones; verificar el EKF en lazo lateral, robustecer detección temporal y confirmar maniobras. La voz requiere reducir acciones contrarias antes de depender de ella. No inferir reducción de accidentes ni eficacia para toda CDMX.
 
-La pista y el conductor únicos limitan la generalización a otros trazados y estilos de conducción. En curvas cerradas pueden salir del campo de visión las señales de ceda y glorieta. El conjunto de semáforos incluye dos vueltas y deja pocos ejemplos de aproximaciones lentas que terminan en infracción.
+## Demostración del sistema
+<div class="q-video"><iframe src="https://www.youtube-nocookie.com/embed/4b0sfSXmBo4" title="Demostración completa del sistema ADAS QCar 1" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<p class="q-media-caption">Demostración completa del sistema. <a href="https://youtu.be/4b0sfSXmBo4" target="_blank" rel="noopener">Ver en YouTube</a>.</p>
 
-Para la siguiente evaluación, la presentación propone grabar más conductores, mantener la clase detectada entre cuadros, registrar frenadas tardías en amarillo y revisar el instante y la intensidad de intervención en ceda y glorieta. En la voz, los ensayos de desactivación permiten priorizar la confusión que invierte una orden.
+Las pruebas por subsistema y el recorrido original se concentran en [Evidencias experimentales]({{ '/docs/evidencias.html' | relative_url }}).
