@@ -16,7 +16,120 @@ parent: "Documentación"
 
 ## 1. Plataforma y distribución del circuito
 
-El Quanser QCar 1 constituye la plataforma móvil de investigación a escala 1:10. Integra cámara RGB-D, LiDAR 2D, IMU, encoder y actuadores; el volante y los pedales permiten reproducir las entradas del conductor. El modelo Simulink/QUARC procesa las mediciones y ejecuta el control de asistencia. La pista física proporciona escenarios controlados para evaluar percepción, predicción de infracciones y respuesta del vehículo.
+### 1.1. Vehículo experimental: Quanser QCar 1
+
+El proyecto se implementó sobre el **Quanser QCar de primera generación (QCar 1)**, una plataforma robótica terrestre de escala 1:10 concebida para desarrollar y probar sistemas de percepción, navegación y control vehicular. A diferencia de una simulación puramente virtual, el vehículo físico permite observar los efectos de la latencia de comunicación, la dinámica del motor, el ruido de los sensores, la pérdida de referencias visuales y las entradas de un conductor real.
+
+<figure class="pista-figure"><a href="{{ '/assets/pista/qcar/qcar-en-pista.jpg' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/pista/qcar/qcar-en-pista.jpg' | relative_url }}" alt="QCar 1 físico circulando por la pista del proyecto"></a><figcaption><strong>QCar 1 durante la experimentación.</strong> Fotograma original del video de prueba de direccionales aportado por el equipo, recortado para mostrar el vehículo. No corresponde a una diapositiva ni a una imagen comercial.</figcaption></figure>
+
+<div class="pista-grid">
+<div class="pista-card"><h3>1:10 · Escala</h3><p>Vehículo instrumentado para ensayos controlados en laboratorio.</p></div>
+<div class="pista-card"><h3>39 × 21 × 21 cm</h3><p>Dimensiones exteriores nominales del QCar según Quanser.</p></div>
+<div class="pista-card"><h3>Jetson TX2</h3><p>Computación embarcada y acceso a sensores y actuadores.</p></div>
+<div class="pista-card"><h3>30 Hz · Control</h3><p>Frecuencia nominal configurada en el modelo Simulink del proyecto.</p></div>
+</div>
+
+La plataforma ofrece tracción motorizada, dirección mediante servo y una tarjeta de adquisición de datos integrada. Esto permite que el mismo modelo de Simulink lea las mediciones, procese los mandos y envíe órdenes de actuación. Las redes neuronales, el mapa, los controladores y la interfaz del conductor se desarrollaron para el experimento; no son funciones de asistencia entregadas de fábrica por Quanser.
+
+### 1.2. Ficha técnica del QCar 1
+
+Las especificaciones nominales de esta tabla proceden de la [ficha oficial de Quanser para el QCar original](https://www.quanser.com/products/qcar/) y de la [documentación del controlador QUARC QCar](https://docs.quanser.com/quarc/documentation/qcar.html). No corresponden al QCar 2 ni a mediciones efectuadas durante las pruebas del equipo.
+
+| Componente | Especificación nominal |
+|:--|:--|
+| Dimensiones exteriores | 39 × 21 × 21 cm |
+| Masa con batería | 2.7 kg |
+| Alimentación | LiPo 3S, 11.1 V, 3300 mAh, conector XT60 |
+| Computadora embarcada | NVIDIA Jetson TX2, 8 GB de RAM LPDDR4 |
+| GPU embarcada | NVIDIA Pascal, 256 núcleos CUDA |
+| Cámara de profundidad | Intel RealSense D435 (RGB-D) |
+| Visión periférica | Cuatro cámaras CSI de gran angular para cobertura de 360° |
+| LiDAR 2D | Alcance nominal 12 m; barrido de 10–15 Hz |
+| IMU | Nueve ejes: acelerómetro, giroscopio y magnetómetro triaxiales |
+| Encoder del motor | 720 cuentas nominales por revolución antes de la transmisión |
+| Comunicación | Wi-Fi 802.11 a/b/g/n/ac |
+| Actuación | Motor de tracción y servo de dirección |
+| Indicadores | Faros, luces de freno, reversa y direccionales |
+| Interfaces ampliables | USB, GPIO, PWM, I²C, SPI, CAN, serie y entradas analógicas |
+
+La autonomía, resolución efectiva y frecuencia de cada servicio dependen de las condiciones de funcionamiento. En particular, los 30 Hz del modelo de control no implican que el LiDAR, la inferencia visual ni el reconocimiento de voz produzcan una medición nueva en todos los pasos.
+
+### 1.3. Sensores, actuadores y contribución al ADAS
+
+La siguiente tabla relaciona el hardware con su utilización en el SLX final y los programas del proyecto. Distingue las prestaciones disponibles de las que se integraron efectivamente.
+
+| Elemento | Uso dentro del proyecto | Señal o bloque asociado |
+|:--|:--|:--|
+| Cámara RGB D435 | Adquisición de imágenes para localizar señales y estados de semáforos mediante YOLO y ONNX Runtime. | `rgb_frame`, `RGB`, `OBJECT DETECTION` |
+| Cámara de profundidad D435 | Estimación de distancia de los objetos detectados mediante la profundidad y los parámetros de cámara. | `depth_frame`, `intrin_rgb`, `intrin_depth`, `ADD DISTANCE` |
+| LiDAR 2D | Escaneos del entorno para estimar desplazamientos relativos por ICP point-to-line robusto. | `LIDAR Odometry`, `icp_in`, `seq_scan` |
+| Giroscopio | Medición de velocidad angular sobre el eje vertical y estimación de orientación. | `HIL Read`, `corregir_imu`, `wz_IMU`, `estimar_yaw` |
+| Acelerómetro | Lectura de aceleración en los tres ejes. No se identifica como entrada directa del controlador de carril. | `a_raw` |
+| Magnetómetro | Adquisición y corrección de mediciones magnéticas en la rama IMU; el yaw utilizado en la odometría se integra a partir del giroscopio. | `m_raw`, `mag_cal` |
+| Encoder del motor | Cálculo de avance, velocidad y posición odométrica. | `enc_counts`, `vel_count`, `Vel` |
+| Motor de tracción | Ejecución del mando de aceleración seleccionado; reducción de tracción al intervenir el ADAS. | `throttle`, `throttle_adas`, `motorCMD` |
+| Servo de dirección | Ejecución del giro manual o corregido por el control de carril. | `steering`, `steering_adas`, `motorCMD` |
+| Luces integradas | Señalización de maniobras mediante direccionales, freno, reversa y faros. | `indicatorAndLamps`, `brakeLightsAdas` |
+| Telemetría eléctrica | Observación del voltaje de batería y corriente de motor. | `vbat`, salida de corriente de `basicQCarIO1` |
+| Jetson TX2 e interfaz QUARC | Plataforma de adquisición y actuación del vehículo; los servidores Python cooperan mediante TCP/IP. | `basicQCarIO1`, `Stream Client` |
+| Cámaras CSI periféricas | Disponibles en el QCar; no se acredita su empleo en la cadena de detección RGB-D de la versión final. | No se atribuyen a la ruta activa |
+
+La cámara RGB-D y el LiDAR proporcionan información del entorno; el encoder y el giroscopio informan sobre el movimiento propio. El bloque `basicQCarIO1` constituye la frontera de actuación física: recibe el mando de motor/dirección y los ocho indicadores luminosos, y devuelve mediciones de velocidad, posición del encoder, corriente y voltaje. El sistema de detección no acciona el motor directamente: sus resultados atraviesan los predictores, las reglas de intervención, los controladores y los selectores de modo.
+
+<figure class="pista-figure"><a href="{{ '/assets/arquitectura/capturas/15-qcar-io.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/arquitectura/capturas/15-qcar-io.png' | relative_url }}" alt="Conexiones reales de basicQCarIO1 en Simulink"></a><figcaption><strong>Interfaz física del vehículo.</strong> Captura original de Simulink: selección de mandos y luces, actuadores y realimentación del QCar.</figcaption></figure>
+
+### 1.4. Geometría y conversión de mediciones
+
+Los parámetros de implementación no se confunden con las dimensiones exteriores de catálogo. En las funciones `odometria_encoder_gyro` y `adas_carril` se utilizan los siguientes valores:
+
+| Parámetro del modelo | Valor configurado | Aplicación |
+|:--|:--|:--|
+| Distancia entre ejes | 0.256 m | Compensación de curvatura y geometría de dirección |
+| Radio de rueda | 0.033 m | Conversión de encoder a distancia |
+| Cuentas por revolución del motor | 720 × 4 = 2880 | Decodificación en cuadratura asumida en el código |
+| Relación motor–rueda | (13 × 19)/(70 × 37) | Conversión de revoluciones del motor a rueda |
+| Ancho del vehículo | 0.21 m | Geometría de asistencia lateral |
+| Ancho de carril | 0.36 m | Referencia geométrica del mapa y tolerancias |
+| Punto de control adelantado | 0.15 m | Cálculo de error lateral |
+| Paso nominal | 1/30 s | Ejecución del modelo |
+
+La distancia incremental se obtiene multiplicando la diferencia de cuentas por el factor de conversión: `ds = ΔN × (1/2880) × [(13×19)/(70×37)] × 2π × 0.033 × K_DIST`. El código configura `K_DIST = 1` y contempla su calibración frente a una distancia de referencia. El factor geométrico, sin la corrección de calibración, es aproximadamente 6.87 micrómetros por cuenta. El margen lateral geométrico de referencia es `(0.36 − 0.21)/2 = 0.075 m`; no equivale a una garantía de no salir del carril en cualquier circunstancia.
+
+<a class="pista-download" href="{{ '/assets/arquitectura/matlab/odometria_encoder_gyro.m' | relative_url }}" download>Descargar odometría MATLAB</a><a class="pista-download" href="{{ '/assets/arquitectura/matlab/adas_carril.m' | relative_url }}" download>Descargar asistencia de carril</a>
+
+### 1.5. Equipamiento externo e infraestructura de pruebas
+
+<figure class="pista-figure"><a href="{{ '/assets/pista/qcar/volante-y-qcar.jpg' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/pista/qcar/volante-y-qcar.jpg' | relative_url }}" alt="Volante, estación de trabajo y QCar físico durante las pruebas"></a><figcaption><strong>Estación de conducción y vehículo.</strong> Fotograma original de la prueba de direccionales. A la izquierda se observa la interfaz humana y a la derecha el QCar sobre el circuito.</figcaption></figure>
+
+| Equipo o recurso | Responsabilidad |
+|:--|:--|
+| Volante físico con pedales y botones | Permite al conductor solicitar aceleración, dirección y luces; un botón permite solicitar cambios de modo. El bloque `Host Game Controller` adquiere las entradas. |
+| Estación de trabajo | Desarrollo de Simulink y ejecución de servicios Python, incluida la inferencia ONNX con CUDA. La GPU exacta de la estación no está acreditada en el material proporcionado. |
+| Sistema VICON y PC de seguimiento | Obtención de posición y orientación del objeto instrumentado mediante DataStream SDK; construcción del mapa y referencia experimental. En el SLX final la pose VICON también alimenta la asistencia lateral. |
+| Cuatro ESP32 y semáforos | Generación de escenarios de estados rojo, amarillo y verde, con secuencias controladas desde una aplicación Flask. |
+| Red local | Interconexión de los procesos de control, percepción, pose y voz mediante TCP/IP; control de los semáforos mediante HTTP/JSON. |
+| Pista física y señalización CAD | Entorno reproducible con curvas, cruces, glorieta, límites de velocidad y señales de prioridad. |
+| Entrada y salida de audio | Interfaz vocal con el conductor mediante captura de micrófono y reproducción de mensajes en Python. No se atribuye el uso de los micrófonos o altavoz integrados del QCar sin evidencia de su conexión. |
+
+### 1.6. Herramientas de desarrollo e integración
+
+| Tecnología | Función dentro del sistema |
+|:--|:--|
+| MATLAB, Simulink y QUARC | Modelado, temporización, funciones de control, adquisición y actuación en hardware, registro experimental. |
+| Python, NumPy y SciPy | Servicios de percepción, odometría ICP, análisis de trayectorias y comunicación. |
+| OpenCV, YOLOv8 y ONNX Runtime/CUDA | Detección visual, preprocesamiento, postprocesamiento e inferencia acelerada. |
+| Google Colab y Roboflow | Preparación y entrenamiento del detector y experimentación con modelos de aprendizaje. |
+| VICON DataStream SDK | Adquisición de la pose externa para mapa, control lateral y evaluación. |
+| Groq/Whisper, Edge TTS y Pygame | Transcripción de órdenes y reproducción de respuestas o alertas. |
+| Autodesk Inventor | Diseño de componentes de señalización y estructura del semáforo. |
+| Arduino IDE/ESP32, Flask, HTML, CSS y JavaScript | Firmware de los semáforos y panel de configuración. |
+| GitHub Pages / Just the Docs | Publicación de los capítulos técnicos y recursos reproducibles. |
+
+La documentación de arquitectura y los capítulos de percepción, fusión de sensores, control e interfaces desarrollan los algoritmos y sus conexiones. Esta sección establece primero la plataforma material sobre la que se ejecutaron.
+
+### 1.7. Distribución del circuito experimental
+
+La pista física proporciona escenarios controlados para evaluar percepción, predicción de infracciones y respuesta del vehículo. Los señalamientos están distribuidos de manera que el conductor deba modificar su velocidad o dirección de acuerdo con las situaciones reproducidas.
 
 <figure class="pista-figure"><a href="{{ '/assets/pista/pista-anotada.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/pista/pista-anotada.png' | relative_url }}" alt="Fotografía real anotada de la pista"></a><figcaption><strong>Circuito experimental.</strong> Distribución de las señales, accesos y semáforos. Las anotaciones indican su ubicación; no constituyen un plano métrico.</figcaption></figure>
 
