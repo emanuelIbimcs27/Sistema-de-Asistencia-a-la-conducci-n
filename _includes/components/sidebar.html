@@ -1,0 +1,21 @@
+{% comment %}ADAS language-aware sidebar, based on Just the Docs v0.12.0 sidebar structure (MIT). https://github.com/just-the-docs/just-the-docs {% endcomment %}
+<header class="side-bar">
+  <div class="site-header">
+    {% if page.lang == 'en' %}
+      <a href="{{ '/en/' | relative_url }}" class="site-title lh-tight" aria-label="ADAS — Home">{% include title.html %}</a>
+    {% else %}
+      <a href="{{ '/' | relative_url }}" class="site-title lh-tight" aria-label="ADAS — Inicio">{% include title.html %}</a>
+    {% endif %}
+    <div class="adas-language-mobile">{% include adas-language-switcher.html %}</div>
+    <button id="menu-button" class="site-button btn-reset" aria-label="{% if page.lang == 'en' %}Menu{% else %}Menú{% endif %}" aria-expanded="false"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><use xlink:href="#svg-menu"></use></svg></button>
+  </div>
+  {% if page.lang == 'en' %}
+    {% include adas-en-nav.html %}
+  {% else %}
+    {% include_cached components/site_nav.html %}
+  {% endif %}
+  <div class="d-md-block d-none site-footer">
+    {% capture custom_nav_footer %}{% include nav_footer_custom.html %}{% endcapture %}
+    {% if custom_nav_footer != '' %}{{ custom_nav_footer }}{% else %}<span>{% if page.lang == 'en' %}Documentation powered by{% else %}Documentación creada con{% endif %} <a href="https://github.com/just-the-docs/just-the-docs">Just the Docs</a>.</span>{% endif %}
+  </div>
+</header>
