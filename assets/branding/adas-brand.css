@@ -1,0 +1,34 @@
+/* ADAS QCar 1: layer on top of Just the Docs and existing custom.scss. */
+:root {
+  --adas-navy: #102d43;
+  --adas-teal: #17646b;
+  --adas-link: #195f78;
+  --adas-line: #dce5eb;
+  --adas-muted: #536776;
+  --adas-surface: #f5f8fa;
+  --adas-text: #243b4c;
+}
+body { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--adas-text); }
+.site-title, .main-content h1, .main-content h2, .main-content h3, .main-content h4, .main-content h5, .main-content h6 {
+  font-family: Sora, Inter, system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+.main-content h1 { font-weight: 700; line-height: 1.2; }
+.main-content h2, .main-content h3 { font-weight: 600; line-height: 1.35; }
+.main-content p, .main-content li { line-height: 1.75; }
+.main-content { color: var(--adas-text); }
+.side-bar { background: var(--adas-surface); border-color: var(--adas-line); }
+.site-header { border-color: var(--adas-line); }
+.site-title .site-logo { width: 100%; max-width: 245px; height: 48px; background-position: left center; background-size: contain; background-repeat: no-repeat; }
+.nav-list .nav-list-link { color: var(--adas-text); font-weight: 500; border-radius: 6px; }
+.nav-list .nav-list-link:hover { background: #eaf1f4; color: var(--adas-navy); }
+.nav-list .nav-list-link.active { background: #dfeef0; color: #144d57; font-weight: 700; }
+.nav-list .nav-list-expander, .aux-nav a, .main-content a, .site-footer a, .breadcrumb-nav a { color: var(--adas-link); }
+.main-content .q-primary { color: #fff; background: var(--adas-teal); border-color: var(--adas-teal); }
+.main-content .q-hero .q-button { color: #fff; }
+.q-hero { background: linear-gradient(125deg,#102d43,#164f60); box-shadow: 0 10px 30px #102d4315; }
+.q-tile { border-color: var(--adas-line); box-shadow: 0 4px 14px #102d4309; }
+.main-content th { background: #eaf1f4; }
+.main-content table { font-size: .86rem; }
+.main-content a:focus-visible, .nav-list a:focus-visible, .site-title:focus-visible { outline: 3px solid #237d86; outline-offset: 2px; }
+@media(max-width: 799px) { .site-title .site-logo { height: 40px; } }
