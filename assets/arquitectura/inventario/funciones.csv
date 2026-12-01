@@ -1,0 +1,27 @@
+﻿chart,ruta_bloque,funcion,archivo,lineas
+105,Eye Fish  Frontal/MATLAB Function1,contar_frames,contar_frames.m,18
+112,Eye Fish  Frontal/MATLAB Function2,contar_enviados,contar_enviados.m,15
+119,Red Neuronal Predictor Infracciónes Señalmientos,ADAS_RNA_senalamientos,ADAS_RNA_senalamientos.m,229
+133,red neuronal semaforos prediccion,ADAS_RNA_semaforos,ADAS_RNA_semaforos.m,156
+145,volante/MATLAB Function1,adaptador_qcar,adaptador_qcar.m,108
+165,ADD DISTANCE,addDepth,addDepth.m,172
+176,MATLAB Function2,adas_throttle_rna,adas_throttle_rna.m,179
+192,Asistente de voz/MATLAB Function1,contar_pulsos,contar_pulsos.m,13
+199,MATLAB Function1,alerta_semaforo_voz,alerta_semaforo_voz.m,70
+208,VISUAL ODOMETRY/vo_pack,vo_pack,vo_pack.m,44
+224,red neuronal semaforos prediccion1,ADAS_RNA_semaforos,ADAS_RNA_semaforos_alternativa.m,150
+236,MATLAB Function7,adas_conos,adas_conos.m,444
+258,VISUAL ODOMETRY/vo_unpack,vo_unpack,vo_unpack.m,28
+270,WHEEL Odometry/MATLAB Function1,odometria_encoder_gyro,odometria_encoder_gyro.m,118
+288,Asistente de voz/MATLAB Function,GestorModoManejo,GestorModoManejo.m,18
+299,LimitadorVelocidad,limitador_velocidad_adas_qcar1,limitador_velocidad_adas_qcar1.m,158
+313,MATLAB Function6,adas_carril,adas_carril.m,204
+32,VISUAL ODOMETRY/vo_depth_u8,vo_depth_u8,vo_depth_u8.m,26
+329,LIDAR Odometry/MATLAB Function5,fcn,fcn.m,71
+339,MATLAB Function,empaquetar_estado_rna,empaquetar_estado_rna.m,39
+347,MATLAB Function3,adas_semaforo,adas_semaforo.m,234
+40,LIDAR Odometry/MATLAB Function,guardaRef,guardaRef.m,13
+52,volante/MATLAB Function,detectar_boton4,detectar_boton4.m,25
+61,kalman pose/MATLAB Function,ekf_fusion,ekf_fusion.m,254
+83,Subsystem/MATLAB Function1,corregir_imu,corregir_imu.m,53
+95,Subsystem/MATLAB Function2,estimar_yaw,estimar_yaw.m,37
