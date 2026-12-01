@@ -78,6 +78,33 @@ La cámara RGB-D y el LiDAR proporcionan información del entorno; el encoder y 
 
 <figure class="pista-figure"><a href="{{ '/assets/arquitectura/capturas/15-qcar-io.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/arquitectura/capturas/15-qcar-io.png' | relative_url }}" alt="Conexiones reales de basicQCarIO1 en Simulink"></a><figcaption><strong>Interfaz física del vehículo.</strong> Captura original de Simulink: selección de mandos y luces, actuadores y realimentación del QCar.</figcaption></figure>
 
+#### 1.3.1. Explorador interactivo del QCar 1
+
+Para comprender la relación entre la estructura física del vehículo y los subsistemas del ADAS, se incorpora un modelo didáctico interactivo con **26 componentes seleccionables**. Permite explorar el conjunto montado, visualizar la separación de sus piezas y aislar cada elemento para consultar su función. El visor complementa las fotografías reales y la ficha técnica: no sustituye las dimensiones del fabricante ni representa un despiece de servicio oficial.
+
+<style>
+.qcar-explorer-wrap{container-type:inline-size;border:1px solid #cedcde;border-radius:12px;overflow:hidden;background:#eef2ef;margin:1rem 0}
+.qcar-explorer-frame{display:block;width:100%;height:650px;border:0}
+@container (max-width: 650px){.qcar-explorer-frame{height:870px}}
+.qcar-explorer-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 1.1rem}
+</style>
+
+<div class="qcar-explorer-wrap"><iframe class="qcar-explorer-frame" title="Explorador interactivo de los componentes del Quanser QCar 1" src="{{ '/assets/qcar1/index.html' | relative_url }}" loading="lazy"></iframe></div>
+
+<div class="qcar-explorer-actions"><a class="pista-download btn" href="{{ '/assets/qcar1/index.html' | relative_url }}" target="_blank" rel="noopener">Abrir visor en una pestaña</a><a class="pista-download btn" href="{{ '/assets/qcar1/QCar1.glb' | relative_url }}" download>Descargar modelo GLB</a><a class="pista-download btn" href="{{ '/qcar1-3d/' | relative_url }}">Ficha de exploración 3D</a></div>
+
+**Cómo utilizar el explorador:** arrastra el vehículo para cambiar la orientación, selecciona una pieza directamente en el dibujo o en la lista, usa **Aislar pieza** para examinarla sin el resto del conjunto y mueve **Separación de piezas** para visualizar su posición relativa. Los controles de acercamiento, giro horizontal y restablecimiento permiten ajustar la vista.
+
+| Conjunto representado | Componentes del visor | Relación con la implementación |
+|:--|:--|:--|
+| Mecánica y actuación | Chasis, cuatro ruedas, motor, transmisión, servo, batería y plataforma superior | Tracción, dirección, geometría del modelo y alimentación |
+| Electrónica | Tarjeta de E/S, Jetson TX2 y pantalla de diagnóstico | Adquisición, cómputo embarcado e interfaz con sensores y actuadores |
+| Percepción | Soporte de sensores, RealSense D435, LiDAR 2D y cuatro cámaras CSI | RGB-D para detección y distancia; LiDAR para ICP; cámaras CSI disponibles, sin atribuirles uso en la cadena final |
+| Estimación de movimiento | Encoder e IMU | Medición de avance y giro, odometría y fusión sensorial |
+| Señalización | Faros, luces de freno, reversa y direccionales | Indicadores gestionados mediante `basicQCarIO1` |
+
+El explorador utiliza geometría triangular local y JavaScript sobre Canvas 2D para proyectar el modelo en tres dimensiones. El archivo GLB es una exportación descargable del conjunto; no es necesario cargarlo para utilizar el visor. La separación es ilustrativa y no constituye una instrucción de desmontaje físico. Consulta [Arquitectura en Simulink]({{ '/docs/arquitectura.html' | relative_url }}) y [Percepción por cámara]({{ '/docs/percepcion.html' | relative_url }}) para seguir las conexiones y algoritmos reales.
+
 ### 1.4. Geometría y conversión de mediciones
 
 Los parámetros de implementación no se confunden con las dimensiones exteriores de catálogo. En las funciones `odometria_encoder_gyro` y `adas_carril` se utilizan los siguientes valores:
