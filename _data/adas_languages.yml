@@ -1,0 +1,100 @@
+- es: /
+  en: /en/
+  title: Home
+  group: home
+- es: /documentacion/
+  en: /en/documentation/
+  title: Documentation
+  group: landing
+- es: /reporte/
+  en: /en/report/
+  title: Report
+  group: landing
+- es: /docs/pista.html
+  en: /en/docs/platform/
+  title: Experimental platform and testbed
+  group: documentation
+- es: /docs/arquitectura.html
+  en: /en/docs/architecture/
+  title: Simulink architecture
+  group: documentation
+- es: /docs/percepcion.html
+  en: /en/docs/perception/
+  title: Camera-based perception
+  group: documentation
+- es: /docs/localizacion-mapa.html
+  en: /en/docs/mapping/
+  title: Localization and track mapping
+  group: documentation
+- es: /docs/localizacion.html
+  en: /en/docs/sensor-fusion/
+  title: Sensor fusion in Simulink
+  group: documentation
+- es: /docs/voz-alertas.html
+  en: /en/docs/voice/
+  title: Voice assistant and audible alerts
+  group: documentation
+- es: /docs/control.html
+  en: /en/docs/control/
+  title: Longitudinal and lateral control
+  group: documentation
+- es: /docs/datos-y-deteccion.html
+  en: /en/docs/data-training/
+  title: Data and training
+  group: documentation
+- es: /docs/predictor-senales.html
+  en: /en/docs/sign-prediction/
+  title: Traffic sign violation prediction
+  group: documentation
+- es: /docs/predictor-semaforos.html
+  en: /en/docs/traffic-light-prediction/
+  title: Traffic light violation prediction
+  group: documentation
+- es: /docs/interfaces.html
+  en: /en/docs/interfaces/
+  title: TCP/IP interfaces and scripts
+  group: documentation
+- es: /docs/montaje.html
+  en: /en/docs/setup/
+  title: Setup and troubleshooting
+  group: documentation
+- es: /docs/capturas-simulink.html
+  en: /en/docs/simulink-gallery/
+  title: Simulink screenshots
+  group: documentation
+- es: /qcar1-3d/
+  en: /en/docs/qcar-3d/
+  title: QCar 1 interactive explorer
+  group: documentation
+- es: /docs/contexto.html
+  en: /en/docs/background/
+  title: Background and problem statement
+  group: report
+- es: /docs/metodologia.html
+  en: /en/docs/methodology/
+  title: Objectives and methodology
+  group: report
+- es: /docs/fundamentos.html
+  en: /en/docs/theory/
+  title: Theoretical framework
+  group: report
+- es: /docs/evaluacion.html
+  en: /en/docs/evaluation/
+  title: Experimental evaluation and results
+  group: report
+- es: /docs/evidencias.html
+  en: /en/docs/evidence/
+  title: Demonstrations and experimental evidence
+  group: report
+- es: /docs/auditoria.html
+  en: /en/docs/technical-scope/
+  title: Technical consistency and scope
+  group: report
+- es: /docs/presentacion.html
+  en: /en/docs/presentation/
+  title: Final project presentation
+  group: report
+- es: /docs/fuentes.html
+  en: /en/docs/references/
+  title: Appendices and references
+  group: report
