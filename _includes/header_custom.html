@@ -1,0 +1,16 @@
+{% if page.lang == 'en' %}
+  <details class="adas-en-search">
+    <summary>Find a chapter</summary>
+    <div class="adas-en-search-panel">
+      <label for="adas-en-query">Search chapter titles</label>
+      <input type="search" id="adas-en-query" placeholder="e.g. localization" autocomplete="off" aria-controls="adas-en-results">
+      <ul id="adas-en-results">
+        {% for entry in site.data.adas_languages %}
+          <li><a href="{{ entry.en | relative_url }}">{{ entry.title | escape }}</a></li>
+        {% endfor %}
+      </ul>
+      <p id="adas-en-empty" hidden>No matching chapter.</p>
+    </div>
+  </details>
+{% endif %}
+<div class="adas-language-desktop">{% include adas-language-switcher.html %}</div>

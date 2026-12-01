@@ -1,0 +1,24 @@
+<nav aria-label="Main navigation" id="site-nav" class="site-nav adas-en-nav">
+  <ul class="nav-list">
+    <li class="nav-list-item"><a class="nav-list-link{% if page.url == '/en/' %} active{% endif %}" href="{{ '/en/' | relative_url }}"{% if page.url == '/en/' %} aria-current="page"{% endif %}>Home</a></li>
+    {% assign section_names = 'documentation,report' | split: ',' %}
+    {% for section_name in section_names %}
+      {% assign section_url = '/en/' | append: section_name | append: '/' %}
+      {% assign section_pages = site.data.adas_languages | where: 'group', section_name %}
+      {% assign section_is_current = false %}
+      {% if page.url == section_url %}{% assign section_is_current = true %}{% endif %}
+      {% for entry in section_pages %}{% if entry.en == page.url %}{% assign section_is_current = true %}{% endif %}{% endfor %}
+      <li class="nav-list-item adas-en-group">
+        <details {% if section_is_current %}open{% endif %}>
+          <summary>{{ section_name | capitalize }}</summary>
+          <ul class="adas-en-children">
+            <li><a class="nav-list-link{% if page.url == section_url %} active{% endif %}" href="{{ section_url | relative_url }}"{% if page.url == section_url %} aria-current="page"{% endif %}>Overview</a></li>
+            {% for entry in section_pages %}
+              <li><a class="nav-list-link{% if page.url == entry.en %} active{% endif %}" href="{{ entry.en | relative_url }}"{% if page.url == entry.en %} aria-current="page"{% endif %}>{{ entry.title | escape }}</a></li>
+            {% endfor %}
+          </ul>
+        </details>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>

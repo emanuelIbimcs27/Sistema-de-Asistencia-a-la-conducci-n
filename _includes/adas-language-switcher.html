@@ -1,0 +1,14 @@
+{%- assign adas_current = page.url | replace: '/index.html', '/' -%}
+{%- assign adas_es = '/' -%}
+{%- assign adas_en = '/en/' -%}
+{%- for adas_entry in site.data.adas_languages -%}
+  {%- if adas_entry.es == adas_current or adas_entry.en == adas_current -%}
+    {%- assign adas_es = adas_entry.es -%}
+    {%- assign adas_en = adas_entry.en -%}
+    {%- break -%}
+  {%- endif -%}
+{%- endfor -%}
+<div class="adas-lang-switch" role="group" aria-label="{% if page.lang == 'en' %}Language{% else %}Idioma{% endif %}">
+  <a href="{{ adas_es | relative_url }}" lang="es" hreflang="es" title="Español" {% if page.lang != 'en' %}aria-current="true"{% endif %}>ES</a>
+  <a href="{{ adas_en | relative_url }}" lang="en" hreflang="en" title="English" {% if page.lang == 'en' %}aria-current="true"{% endif %}>EN</a>
+</div>
