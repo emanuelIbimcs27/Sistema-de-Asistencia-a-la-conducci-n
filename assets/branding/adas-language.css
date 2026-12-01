@@ -1,0 +1,24 @@
+/* Additive language layer. Existing ADAS brand stylesheet is not replaced. */
+.adas-lang-switch {display:inline-flex;align-items:center;gap:2px;border:1px solid #c5d7df;background:#f5f8fa;padding:3px;border-radius:999px;white-space:nowrap;flex-shrink:0;font:600 12px Inter,system-ui,sans-serif;line-height:1.2;}
+.adas-lang-switch a {display:block;padding:.43rem .62rem;border-radius:999px;text-decoration:none!important;color:#174b5e;}
+.adas-lang-switch a[aria-current="true"] {background:#102d43;color:white!important;}
+.adas-lang-switch a:hover:not([aria-current]) {background:#e0edef;}
+.adas-lang-switch a:focus-visible {outline:2px solid #17646b;outline-offset:2px;}
+.adas-language-desktop {display:flex;align-items:center;margin:.25rem .5rem;flex-shrink:0;}
+.adas-language-mobile {display:none;}
+.adas-en-nav .adas-en-group details > summary {cursor:pointer;list-style-position:inside;color:#243b4c;padding:.35rem .65rem;font-size:.875rem;font-weight:600;}
+.adas-en-nav .adas-en-children {list-style:none;margin:0;padding:0 0 0 .65rem;}
+.adas-en-nav .adas-en-children li {margin:0;}
+.adas-en-nav .adas-en-children .nav-list-link {line-height:1.45;}
+.adas-en-search {position:relative;margin:.25rem .5rem;align-self:center;font-size:.85rem;color:#243b4c;flex:1;}
+.adas-en-search summary {cursor:pointer;padding:.5rem;}
+.adas-en-search-panel {position:absolute;top:100%;left:0;z-index:20;width:min(360px,80vw);padding:12px;border:1px solid #c5d7df;background:#fff;box-shadow:0 10px 24px #102d4326;border-radius:10px;}
+.adas-en-search-panel label {display:block;font-weight:600;margin-bottom:6px;}
+.adas-en-search-panel input {width:100%;padding:.5rem;border:1px solid #aac4ce;border-radius:5px;}
+.adas-en-search-panel ul {list-style:none;padding:0;margin:.5rem 0;max-height:50vh;overflow:auto;}
+.adas-en-search-panel li {margin:0;padding:0;}
+.adas-en-search-panel a {display:block;padding:.35rem .25rem;color:#195f78;}
+.adas-en-search-panel li[hidden] {display:none;}
+html[data-adas-lang="en"] #main-header .search, html[data-adas-lang="en"] #search-results {display:none!important;}
+.adas-translation-note {background:#eff6f7;border-left:3px solid #17646b;border-radius:0 8px 8px 0;padding:.85rem 1rem;margin:1.2rem 0;color:#243b4c;font-size:.88rem;line-height:1.65;}
+@media(max-width:799px){.adas-language-desktop {display:none;}.adas-language-mobile{display:flex;align-items:center;flex-shrink:0;margin:0 .3rem;}.site-header .site-title{min-width:0;}.adas-lang-switch a{padding:.35rem .45rem;}.adas-en-search-panel{position:relative;width:100%;max-width:100%;}.adas-en-search{width:100%;}}
