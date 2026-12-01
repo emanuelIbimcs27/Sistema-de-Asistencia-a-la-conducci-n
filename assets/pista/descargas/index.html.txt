@@ -1,0 +1,250 @@
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control 4 ESP32</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <small>ESP32 · CONTROL LAN</small>
+    <h1>Centro de control de semáforos</h1>
+    <p>Cada semáforo puede tener una secuencia diferente.</p>
+  </div>
+  <button onclick="refreshStatus()">Actualizar estado</button>
+</header>
+
+<main>
+<section class="panel">
+  <h2>1. Dispositivos</h2>
+  <div id="devices" class="grid4"></div>
+  <details>
+    <summary>Configurar IPs</summary>
+    <div id="config"></div>
+    <button class="primary" onclick="saveConfig()">Guardar IPs</button>
+  </details>
+</section>
+
+<section class="panel">
+  <h2>2. Control manual</h2>
+  <p class="muted">Selecciona las ESP32 que quieres cambiar al mismo tiempo.</p>
+  <div class="toolbar">
+    <button onclick="selectAll(true)">Seleccionar todas</button>
+    <button onclick="selectAll(false)">Quitar selección</button>
+  </div>
+  <div class="controls">
+    <button class="red" onclick="sendSelected('red')">Rojo</button>
+    <button class="yellow" onclick="sendSelected('yellow')">Amarillo</button>
+    <button class="green" onclick="sendSelected('green')">Verde</button>
+    <button onclick="sendSelected('off')">Apagar</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>3. Secuencias independientes</h2>
+  <p class="muted">Cada tarjeta controla solamente una ESP32. Puedes iniciar las cuatro al mismo tiempo con tiempos diferentes.</p>
+  <div class="toolbar">
+    <button onclick="copyFirstToAll()">Copiar secuencia del Semáforo 1 a todos</button>
+    <button class="danger" onclick="stopAll()">Detener todas</button>
+  </div>
+  <div id="sequenceCards" class="seqgrid"></div>
+</section>
+
+<section class="panel">
+  <h2>4. Registro</h2>
+  <pre id="log">Panel listo.</pre>
+</section>
+</main>
+
+<script>
+let devices=[];
+const seq={
+  1:[{color:'green',seconds:8},{color:'yellow',seconds:2},{color:'red',seconds:8}],
+  2:[{color:'green',seconds:8},{color:'yellow',seconds:2},{color:'red',seconds:8}],
+  3:[{color:'green',seconds:8},{color:'yellow',seconds:2},{color:'red',seconds:8}],
+  4:[{color:'green',seconds:8},{color:'yellow',seconds:2},{color:'red',seconds:8}]
+};
+
+function writeLog(t){
+  const e=document.getElementById('log');
+  e.textContent += "\\n["+new Date().toLocaleTimeString()+"] "+t;
+  e.scrollTop=e.scrollHeight;
+}
+
+async function api(url,opt={}){
+  const r=await fetch(url,{headers:{'Content-Type':'application/json'},...opt});
+  const d=await r.json();
+  if(!r.ok) throw new Error(d.error||'Error');
+  return d;
+}
+
+async function init(){
+  devices=await api('/api/devices');
+  renderConfig();
+  renderSequences();
+  await refreshStatus();
+}
+
+function renderConfig(){
+  document.getElementById('config').innerHTML=devices.map(d=>`
+    <div class="cfg">
+      <b>ESP32 ${d.id}</b>
+      <input id="name${d.id}" value="${d.name}">
+      <input id="ip${d.id}" value="${d.ip}" placeholder="172.22.x.x">
+    </div>`).join('');
+}
+
+async function saveConfig(){
+  const updated=devices.map(d=>({
+    id:d.id,
+    name:document.getElementById('name'+d.id).value.trim()||`Semáforo ${d.id}`,
+    ip:document.getElementById('ip'+d.id).value.trim()
+  }));
+  await api('/api/devices',{method:'POST',body:JSON.stringify({devices:updated})});
+  devices=updated;
+  renderSequences();
+  refreshStatus();
+  writeLog('Configuración guardada.');
+}
+
+function renderDevices(status=[]){
+  const m={}; status.forEach(x=>m[x.id]=x);
+  document.getElementById('devices').innerHTML=devices.map(d=>{
+    const s=m[d.id], online=s?.online, c=s?.state?.color||'unknown';
+    return `<article class="device">
+      <div class="row">
+        <label><input class="pick" type="checkbox" value="${d.id}" checked> <b>${d.name}</b></label>
+        <span class="dot ${online?'on':''}"></span>
+      </div>
+      <div class="ip">${d.ip}</div>
+      <div class="lights">
+        <i class="lr ${c==='red'?'active':''}"></i>
+        <i class="ly ${c==='yellow'?'active':''}"></i>
+        <i class="lg ${c==='green'?'active':''}"></i>
+      </div>
+      <div class="muted">${online?'En línea · '+c:'Sin respuesta'}</div>
+      <div class="mini">
+        <button onclick="sendOne(${d.id},'red')">R</button>
+        <button onclick="sendOne(${d.id},'yellow')">A</button>
+        <button onclick="sendOne(${d.id},'green')">V</button>
+        <button onclick="sendOne(${d.id},'off')">OFF</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+async function refreshStatus(){
+  try{
+    const s=await api('/api/status');
+    renderDevices(s);
+    writeLog(`${s.filter(x=>x.online).length}/4 ESP32 en línea.`);
+  }catch(e){writeLog('Error: '+e.message)}
+}
+
+function selected(){
+  return [...document.querySelectorAll('.pick:checked')].map(x=>Number(x.value));
+}
+function selectAll(v){document.querySelectorAll('.pick').forEach(x=>x.checked=v)}
+
+async function sendOne(id,color){
+  try{
+    await api(`/api/device/${id}/color`,{method:'POST',body:JSON.stringify({color})});
+    writeLog(`Semáforo ${id} → ${color}`);
+    setTimeout(refreshStatus,200);
+  }catch(e){writeLog(`Semáforo ${id}: ${e.message}`)}
+}
+
+async function sendSelected(color){
+  const ids=selected();
+  if(!ids.length) return alert('Selecciona al menos una ESP32.');
+  await Promise.all(ids.map(id=>sendOne(id,color)));
+}
+
+function nameOf(id){
+  return devices.find(x=>Number(x.id)===Number(id))?.name||`Semáforo ${id}`;
+}
+
+function renderSequences(){
+  document.getElementById('sequenceCards').innerHTML=[1,2,3,4].map(id=>`
+    <article class="seqcard">
+      <div class="row">
+        <div><small>ESP32 ${id}</small><h3>${nameOf(id)}</h3></div>
+        <span id="run${id}" class="badge">Detenida</span>
+      </div>
+      <div id="steps${id}"></div>
+      <div class="add">
+        <button onclick="addStep(${id},'green',5)">+ Verde</button>
+        <button onclick="addStep(${id},'yellow',2)">+ Amarillo</button>
+        <button onclick="addStep(${id},'red',5)">+ Rojo</button>
+        <button onclick="addStep(${id},'off',1)">+ Off</button>
+      </div>
+      <label class="repeat"><input id="repeat${id}" type="checkbox"> Repetir continuamente</label>
+      <div class="actions">
+        <button class="primary" onclick="startSeq(${id})">▶ Iniciar</button>
+        <button class="danger" onclick="stopSeq(${id})">■ Detener</button>
+      </div>
+      <button class="wide" onclick="preset(${id})">Preset 8-2-8</button>
+    </article>`).join('');
+  [1,2,3,4].forEach(renderSteps);
+}
+
+function renderSteps(id){
+  document.getElementById('steps'+id).innerHTML=seq[id].map((s,i)=>`
+    <div class="steprow">
+      <b>${i+1}</b>
+      <select onchange="seq[${id}][${i}].color=this.value">
+        <option value="green" ${s.color==='green'?'selected':''}>Verde</option>
+        <option value="yellow" ${s.color==='yellow'?'selected':''}>Amarillo</option>
+        <option value="red" ${s.color==='red'?'selected':''}>Rojo</option>
+        <option value="off" ${s.color==='off'?'selected':''}>Apagado</option>
+      </select>
+      <input type="number" min=".1" step=".1" value="${s.seconds}" onchange="seq[${id}][${i}].seconds=Number(this.value)">
+      <span>s</span>
+      <button onclick="removeStep(${id},${i})">×</button>
+    </div>`).join('');
+}
+
+function addStep(id,color,seconds){seq[id].push({color,seconds});renderSteps(id)}
+function removeStep(id,i){seq[id].splice(i,1);renderSteps(id)}
+function preset(id){
+  seq[id]=[{color:'green',seconds:8},{color:'yellow',seconds:2},{color:'red',seconds:8}];
+  renderSteps(id);
+}
+
+function copyFirstToAll(){
+  const a=seq[1].map(x=>({...x}));
+  [1,2,3,4].forEach(id=>{seq[id]=a.map(x=>({...x}));renderSteps(id)});
+  writeLog('Secuencia del Semáforo 1 copiada a todos.');
+}
+
+async function startSeq(id){
+  if(!seq[id].length) return alert('Secuencia vacía.');
+  try{
+    await api(`/api/device/${id}/sequence/start`,{
+      method:'POST',
+      body:JSON.stringify({steps:seq[id],repeat:document.getElementById('repeat'+id).checked})
+    });
+    const b=document.getElementById('run'+id);
+    b.textContent='Ejecutando'; b.classList.add('running');
+    writeLog(`Secuencia iniciada en ${nameOf(id)}.`);
+  }catch(e){writeLog(`Error en ${nameOf(id)}: ${e.message}`)}
+}
+
+async function stopSeq(id){
+  try{
+    await api(`/api/device/${id}/sequence/stop`,{method:'POST',body:'{}'});
+    const b=document.getElementById('run'+id);
+    b.textContent='Detenida'; b.classList.remove('running');
+    writeLog(`Secuencia detenida en ${nameOf(id)}.`);
+  }catch(e){writeLog(`Error deteniendo ${nameOf(id)}: ${e.message}`)}
+}
+
+async function stopAll(){await Promise.all([1,2,3,4].map(stopSeq))}
+init();
+setInterval(refreshStatus,5000);
+</script>
+</body>
+</html>
