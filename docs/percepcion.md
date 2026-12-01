@@ -5,46 +5,100 @@ nav_order: 30
 parent: "Documentación"
 ---
 
-# Percepción por cámara
-## Adquisición de cámara y profundidad
-<figure class="q-evidence"><a href="{{ '/assets/capturas/01-rgb-depth.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/capturas/01-rgb-depth.png' | relative_url }}" alt="Captura 01 · Adquisición RGB-D"></a><figcaption><strong>Captura 01 · Adquisición RGB-D.</strong> Video3D Initialize y las dos instancias Video3D Capture entregan rgb_frame y depth_frame; new_rgb e intrínsecos se distribuyen mediante etiquetas. Video3D Extrinsics publica ext. La anotación menciona 30 fps y 1280 × 720; el servidor Python está configurado para 640 × 480. Verificar los parámetros efectivos y el redimensionamiento, no asumir que ambos formatos son iguales. Seleccionar para ampliar.</figcaption></figure>
+<style>
+.mod-hero{background:linear-gradient(125deg,#173842,#28616b);color:#fff;padding:1.35rem 1.55rem;border-radius:12px;margin:1rem 0 1.5rem}.mod-hero h1{color:#fff!important;margin:.25rem 0 .5rem}.mod-hero p{color:#e5f1f2;margin:.25rem 0}.mod-eq{overflow-x:auto;border-left:3px solid #82a9ad;background:#f5f9fa;color:#173c44;padding:.55rem .8rem;margin:.9rem 0;border-radius:4px}.arch-note,.arch-warn{padding:.8rem 1rem;border-left:3px solid #82a9ad;background:#eef5f5;margin:1rem 0;color:#173c44}.arch-warn{border-color:#bd8752;background:#fff6e8}.mod-steps{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));margin:1rem 0}.mod-steps div{border:1px solid #c7dadd;background:#f4f9f9;border-radius:8px;padding:.7rem}.mod-steps strong{display:block;color:#28616b}
+</style>
+<script>
+window.MathJax = window.MathJax || {tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 
-## Flujo de inferencia
-RGB-D adquirido en Simulink → JPEG (servidor configurado para 640×480) → TCP 18006 → decodificación → RGB/resize 640×640 → tensor float32 [1,3,640,640] → ONNX Runtime CUDA → filtro de confianza 0.40 y NMS IoU 0.45 → hasta 10 cajas → TCP 18007 → Simulink → ADD DISTANCE.
+<div class="mod-hero"><p class="q-kicker" style="color:#b8e0df">DOCUMENTACIÓN TÉCNICA · QCAR 1</p><h1>Percepción por cámara</h1><p>De la cámara RealSense a la matriz de objetos y distancias que consumen los controladores.</p></div>
 
-`servidor_qcar_best2_jpeg.py` reconstruye JPEG a partir de marcadores SOI/EOI, mantiene el cuadro más reciente, utiliza CUDA sin fallback y devuelve diez objetos con seis valores float32. El servidor no obtiene la profundidad directamente. Simulink calcula la distancia mediante intrínsecos RGB y profundidad y produce la matriz 7×10.
+## Percepción RGB-D
 
-## Integración de inferencia y profundidad
-<figure class="q-evidence"><a href="{{ '/assets/capturas/02-deteccion-distancia.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/capturas/02-deteccion-distancia.png' | relative_url }}" alt="Captura 02 · Detección y distancia"></a><figcaption><strong>Captura 02 · Detección y distancia.</strong> OBJECT DETECTION transforma rgb_frame en inference. ADD DISTANCE recibe inference, depth_frame, intrin_rgb e intrin_depth y produce matrix_detection; los displays inferiores son instrumentos de diagnóstico, no la ruta de control. Seleccionar para ampliar.</figcaption></figure>
+### Captura y detección
 
-| Fila | Variable | Unidad |
-|---|---|---|
-| 1 | Clase ID | entero representado numéricamente |
-| 2 | Confianza | 0–1 |
-| 3–6 | x1, y1, x2, y2 | píxeles |
-| 7 | Distancia | m |
+Los bloques `Video3D Initialize`, `RGB`, `Depth` y `Video3D Extrinsics` adquieren imagen, profundidad en metros, parámetros intrínsecos y extrínsecos. Aunque la anotación de la captura indica 1280 × 720, los parámetros guardados de ambos bloques RGB y Depth en la versión (6) son **640 × 480**. La frecuencia solicitada es 30 Hz. `OBJECT  DETECTION` comprime el RGB en JPEG y envía los bytes por TCP 18006. El servidor externo realiza inferencia ONNX y devuelve hasta diez objetos por TCP 18007. `Reshape1` reconstruye las seis variables de cada detección.
 
-La clase cero es válida; una columna vacía se reconoce por su confianza. Las distancias inválidas deben filtrarse antes de usar la detección.
-## Clases verificadas del notebook
-| ID | Clase |
+<figure class="q-evidence"><a href="{{ '/assets/arquitectura/capturas/01-rgb-depth.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/arquitectura/capturas/01-rgb-depth.png' | relative_url }}" alt="Figura 5. Adquisición RGB-D y parámetros de cámara"></a><figcaption>Figura 5. Adquisición RGB-D y parámetros de cámara · Seleccionar para ampliar.</figcaption></figure>
+
+<figure class="q-evidence"><a href="{{ '/assets/arquitectura/capturas/02-deteccion-distancia.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/arquitectura/capturas/02-deteccion-distancia.png' | relative_url }}" alt="Figura 6. Detección visual y cálculo de distancia mediante ADD DISTANCE"></a><figcaption>Figura 6. Detección visual y cálculo de distancia mediante ADD DISTANCE · Seleccionar para ampliar.</figcaption></figure>
+
+### Función addDepth
+
+`addDepth(detections, depth, Kc, Kd)` recibe las detecciones y la imagen de profundidad, proyecta una región interior de cada caja a partir de intrínsecos, excluye bordes y píxeles inválidos y utiliza un histograma de distancias para seleccionar una estimación robusta. Para conos incluye una alternativa geométrica basada en el ancho de la caja. Es una aproximación: la entrada de extrínsecos no está conectada a esta función.
+
+| Fila | Contenido |
 |---:|---|
-| 0 | amarillo |
-| 1 | cone |
-| 2 | rojo |
-| 3 | round |
-| 4 | speed20 |
-| 5 | speed50 |
-| 6 | stop |
-| 7 | verde |
-| 8 | yield |
+| 1 | ID de clase |
+| 2 | Confianza |
+| 3–6 | x1, y1, x2, y2 (píxeles) |
+| 7 | Distancia (m) |
 
-<div class="q-note"><strong>Verificación pendiente:</strong> el comentario de postprocesado del servidor menciona salida 11×8400 (siete clases), mientras el notebook final enumera nueve clases (cuatro coordenadas + nueve scores = 13). El ONNX binario no fue adjuntado. Confirmar `session.get_outputs()` y el orden de clases antes de ejecutar; el postprocesado toma las columnas 4 en adelante dinámicamente.</div>
+La matriz es `single` de 7 × 10. En la distancia, 0 corresponde a columna vacía, −1 a dato no disponible y 99 a fuera de rango. El rango confiable configurado es 0.15–4 m. Un ID 0 sí puede representar una clase válida, por lo que debe comprobarse la confianza.
 
-<figure><a href="{{ '/assets/adas-v2/detector.jpg' | relative_url }}"><img loading="lazy" src="{{ '/assets/adas-v2/detector.jpg' | relative_url }}" alt="Métricas reportadas de detección, lámina 28"></a><figcaption>Métricas reportadas de detección, lámina 28 · Presentación final del proyecto. Seleccionar para ampliar.</figcaption></figure>
+Código: [addDepth (.m)]({{ '/assets/arquitectura/matlab/addDepth.m' | relative_url }}) · [servidor_qcar_best2_jpeg.py]({{ '/assets/arquitectura/python/servidor_qcar_best2_jpeg.py' | relative_url }}).
 
-## Métricas y versiones
-La lámina 28 informa precisión 0.970, recall 0.987, mAP50 0.991 y 9.2 ms por imagen. En las salidas del notebook adjunto, la evaluación test de 339 imágenes/443 instancias arroja mAP50 0.985 tanto PT como ONNX; mAP50–95 0.800 y 0.799, respectivamente. La evaluación ONNX guardada se ejecutó en CPU (~348.9 ms de inferencia por imagen), no equivale a la latencia del servidor CUDA. Identificar el run y el split antes de combinar resultados.
-## Evidencia experimental de percepción
+## Cadena de procesamiento en Python
+El servidor conserva el JPEG completo más reciente para evitar acumular fotogramas antiguos. El delimitador de inicio es `FF D8` y el de fin `FF D9`; TCP no entrega necesariamente un JPEG por llamada a `recv`. Se decodifica BGR con OpenCV, se convierte a RGB, se redimensiona directamente a 640 × 640 (sin letterbox), se normaliza y se cambia el orden HWC a NCHW. ONNX Runtime exige CUDAExecutionProvider en esta versión; no habilita fallback silencioso. El calentamiento ejecuta cinco inferencias de entrada cero.
+
+<div class="mod-eq">\[I_{\mathrm{net}}=\operatorname{NCHW}\left(\frac{\operatorname{resize}(I_{RGB},640,640)}{255}\right)\]</div>
+
+| Parámetro de ejecución | Valor del servidor |
+|---|---|
+| Entrada | 1 × 3 × 640 × 640, float32 |
+| RGB de origen | 640 × 480 |
+| Confianza mínima | 0.40 |
+| IoU de NMS | 0.45 |
+| Detecciones máximas | 10 |
+| Puertos | 18006 / 18007 |
+
+El postprocesamiento elige el máximo score de clase, transforma centro y dimensiones en esquinas, reescala las cajas al tamaño de imagen y aplica supresión de máximos no deseados (NMS). La intersección sobre unión cuantifica el solapamiento de cajas A y B:
+
+<div class="mod-eq">\[\operatorname{IoU}(A,B)=\frac{|A\cap B|}{|A\cup B|}\]</div>
+
+El resultado hacia Simulink contiene 60 valores float32; no incluye aún distancia. El formato lógico es 10 objetos con seis campos, reconstruidos como 6 × 10 en MATLAB.
+
+## Estimación de profundidad: geometría y robustez
+`addDepth` usa el ancho y alto de la caja para seleccionar una zona central: recorta 25 % de cada lado, 30 % arriba y 20 % abajo. Con intrínsecos RGB (c) y depth (d), transforma cada esquina de esa región usando la aproximación de mismo rayo:
+
+<div class="mod-eq">\[u_d=c_{x,d}+\frac{f_{x,d}}{f_{x,c}}(u_c-c_{x,c})+D_U,\qquad v_d=c_{y,d}+\frac{f_{y,d}}{f_{y,c}}(v_c-c_{y,c})+D_V\]</div>
+
+Redondea, convierte los índices a base 1 y recorta al tamaño del frame. DU y DV son cero en la versión guardada. No realiza una transformación estéreo completa con extrínsecos; puede fallar por paralaje y desalineación.
+
+| Filtro | Configuración |
+|---|---|
+| Profundidad válida | 0.15–4 m |
+| Lectura lejana | mayor que 4 y hasta 10 m |
+| Mínimo de píxeles válidos | 15 |
+| Muestreo máximo | 4096 |
+| Ancho del histograma | 0.05 m |
+| Diagnóstico | ROI, número de válidos, percentiles 10/50/90 |
+
+Se selecciona la moda suavizada del histograma (bin y vecinos), luego se promedian las profundidades del grupo dominante. Si más de la mitad de lecturas con dato están fuera del rango confiable y hay al menos 15 lejanas, devuelve 99; si faltan suficientes datos, −1. Los conos tienen una alternativa geométrica calibrada mediante el ancho de caja; no constituye una medición general de distancia.
+
+## Identificación de clases
+| ID | Clase | Uso en el ADAS |
+|---:|---|---|
+| 0 | amarillo | Predictor de semáforos |
+| 1 | cone | Rama de conos comentada |
+| 2 | rojo | Predictor de semáforos |
+| 3 | round | Predictor de glorieta |
+| 4 | speed20 | ISA |
+| 5 | speed50 | ISA |
+| 6 | stop | Predictor de alto |
+| 7 | verde | Fin de maniobra semáforo |
+| 8 | yield | Predictor ceda |
+
+Esta correspondencia proviene de la salida guardada del notebook YOLO. Para nueve clases la cabeza de detección sin objectness separado tiene 4+9=13 canales; un comentario del servidor menciona 11. El código calcula dinámicamente las columnas de scores, pero es necesario comprobar el ONNX real y sus IDs antes de operar. No se adjuntó ese binario.
+
+## Evidencia de funcionamiento
 <div class="q-media"><video controls playsinline preload="none" poster="{{ '/assets/videos/deteccion-senales.jpg' | relative_url }}" aria-label="Detección de objetos durante el recorrido"><source src="{{ '/assets/videos/deteccion-senales.mp4' | relative_url }}" type="video/mp4">Tu navegador no admite el video HTML5.</video><p><strong>Detección de objetos durante el recorrido</strong> · 26.8 s. La edición presenta la vista frontal y el detalle de la caja, clase y confianza para señales y semáforos. La detección visible no implica por sí sola una intervención correcta. <a href="{{ '/assets/videos/deteccion-senales.mp4' | relative_url }}">Abrir MP4</a></p></div>
 
-El recorrido original se conserva en [Evidencias experimentales]({{ '/docs/evidencias.html' | relative_url }}).
+<figure class="q-evidence"><a href="{{ '/assets/modulos/figuras/yolo-prueba.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/modulos/figuras/yolo-prueba.png' | relative_url }}" alt="Ejemplos de inferencia guardados en el notebook de detección"></a><figcaption>Ejemplos de inferencia guardados en el notebook de detección · Seleccionar para ampliar.</figcaption></figure>
+
+Entrenamiento, configuración, métricas y descarga del notebook: [Datos y entrenamiento]({{ '/docs/datos-y-deteccion.html' | relative_url }}).
+
+---
+[Arquitectura general e inventario del SLX]({{ '/docs/arquitectura.html' | relative_url }}) · [Interfaces y código fuente]({{ '/docs/interfaces.html' | relative_url }})
