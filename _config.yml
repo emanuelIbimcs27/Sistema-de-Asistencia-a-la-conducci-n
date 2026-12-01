@@ -2,6 +2,7 @@ title: ADAS · QCar 1
 description: Proyecto terminal | Sistema de asistencia a la conducción en CDMX
 lang: es-MX
 theme: just-the-docs
+logo: "/assets/branding/adas-logo.svg"
 color_scheme: light
 search_enabled: true
 heading_anchors: true
