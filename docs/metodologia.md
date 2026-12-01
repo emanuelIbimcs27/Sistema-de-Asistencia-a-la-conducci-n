@@ -309,6 +309,130 @@ El traslape de actividades es intencional: la calibración comienza en S6 mientr
 
 La metodología permite reconstruir el desarrollo desde el planteamiento hasta la prueba física. El resultado de cada requisito debe consultarse en la sección de evaluación; los objetivos de desempeño y los criterios de cierre no son resultados alcanzados automáticamente.
 
+## 9. Investigación técnica aplicada y selección de tecnologías
+
+La investigación bibliográfica no se limita a reunir definiciones: orienta las decisiones de alcance, los requisitos y la selección de hardware, modelos y controladores. El capítulo [Marco teórico]({{ '/docs/fundamentos.html' | relative_url }}) desarrolla los cinco ejes y su fundamento matemático. En esta sección se documenta su traducción metodológica a actividades y entregables. La organización siguiente es una reconstrucción técnica de la investigación a partir de los archivos del proyecto; no se presenta como una revisión sistemática con búsquedas y criterios de exclusión registrados contemporáneamente.
+
+### 9.1. Estrategia de investigación documental
+
+Para justificar una tecnología conviene distinguir tres niveles de evidencia: las fuentes externas que describen sus principios, la documentación técnica que permite implementarla y los archivos propios que muestran cómo se integró. Los reglamentos y publicaciones institucionales se emplean para delimitar el problema; los estándares y artículos científicos permiten comparar enfoques; los manuales de fabricantes y de software ayudan a establecer contratos de datos y restricciones; el SLX, los scripts, los notebooks y los registros son la evidencia primaria del desarrollo. Las referencias de investigación ampliadas se enumeran en el Marco teórico.
+
+| Eje de investigación | Preguntas que orientan el desarrollo | Fuentes y métodos de contraste | Decisión y producto del proyecto |
+|---|---|---|---|
+| Seguridad vial e infracciones | ¿Qué incumplimientos son relevantes y medibles? ¿Qué riesgos se relacionan con la falta de experiencia? | Reglamento CDMX, SSC, SEMOVI, OMS, NHTSA; matriz de relevancia y viabilidad | Escenarios delimitados, reglas de operación y criterios de evaluación. |
+| Automatización y ADAS | ¿Quién mantiene autoridad? ¿Cómo se distingue una alerta de una intervención? | SAE J3016, ISA, AEB, LKA, literatura de control compartido | Arquitectura de asistencia longitudinal y lateral, selección manual/ADAS. |
+| Percepción | ¿Cómo identificar objetos pequeños y convertirlos en señales de control? | CNN, YOLOv8, ONNX, CUDA, óptica RGB-D, IoU, precisión, recall y mAP | Dataset etiquetado, entrenamiento, servidor y matriz de detección. |
+| Localización | ¿Cómo estimar movimiento y manejar bifurcaciones? ¿Cómo medir la deriva? | Odometría, cinemática, ICP, Huber, EKF, VICON y grafos dirigidos | Ramas wheel/gyro, ICP, EKF, mapa y asistencia de carril. |
+| Predicción e interacción | ¿Qué indicios temporales muestran riesgo de incumplimiento? ¿Cómo activar la asistencia? | Clasificación supervisada, MLP, baseline, validación agrupada, ASR y prototipos a escala | Predictores, gestor de maniobras, asistente, alertas y testbed. |
+
+### 9.2. Traducción de la investigación en decisiones de ingeniería
+
+**Seguridad vial.** Se eligieron situaciones que podían reproducirse con una pista, elementos CAD y señales visibles. La relevancia de velocidad y semáforos se sustenta en registros de sanciones, no en una estimación de causalidad de accidentes. La condición de principiante se considera como motivación de diseño: la prueba con un conductor no valida el beneficio para toda la población objetivo.
+
+**Automatización.** La investigación de SAE y control compartido orientó la separación entre detección, predicción, arbitraje y actuación. Se evita atribuir la certificación de nivel 2 a la existencia de dos controladores. Se estudia AEB como referente de intervención longitudinal; el prototipo reduce o corta tracción ante señalización y no implementa un freno automotriz de emergencia validado.
+
+**Percepción.** Se seleccionó YOLOv8 para detectar instancias, en lugar de clasificar una imagen completa. El entrenamiento se realizó a partir de datos etiquetados; se midió desempeño en conjuntos separados y se exportó el grafo ONNX. La comunicación JPEG permite transferir fotogramas a un servicio GPU externo. La integración del bloque `addDepth` proporciona una distancia aproximada mediante el sensor de profundidad, con tratamiento de mediciones inválidas.
+
+**Localización.** Se investigaron wheel, LiDAR y visual RGB-D como alternativas de estimación. Wheel utiliza encoder y giro medido; LiDAR se procesa mediante ICP point-to-line robusto. Se desarrolló un EKF con clones para asociar mediciones relativas a intervalos temporales de poses. La rama de odometría visual se encuentra deshabilitada en el SLX final. Se utilizó VICON para mapa, referencia y entrada de pose al control de carril. Se conserva esta dependencia para interpretar el alcance experimental.
+
+**Predicción e interacción.** Los registros de conducción permiten construir ejemplos de aproximación y etiquetarlos por pasada. Las redes usan señales temporales, no una inferencia directa de la intención humana. Se compararon reglas, Random Forest y MLP; se conservaron resultados de las alternativas incluso cuando una regla superó a la red seleccionada. La voz se implementó con reconocimiento ASR, comandos delimitados y confirmaciones audibles; el volante proporciona una entrada física alternativa. No se delegan órdenes arbitrarias de conducción a un modelo generativo.
+
+## 10. Recursos necesarios para desarrollar y reproducir el prototipo
+
+### 10.1. Infraestructura física y equipos
+
+| Equipo o componente | Papel en la arquitectura | Condición de preparación |
+|---|---|---|
+| Quanser QCar 1, escala 1:10, Jetson TX2 | Plataforma móvil y ejecución embarcada | Batería, conexión, compatibilidad QUARC y actuadores comprobados. |
+| RealSense D435 | Captura RGB y profundidad | Intrínsecos, resolución, unidades y correspondencia de cámaras. |
+| LiDAR 2D | Escaneos de geometría del entorno | Orientación física, rangos válidos y recepción de escaneos. |
+| IMU y encoder | Odometría de movimiento y velocidad | Sesgos en reposo, escala, signos y tiempo de muestreo. |
+| Motor, dirección, luces | Interfaz física de control | Límites de mando y prueba inicial con vehículo asegurado. |
+| Volante con pedales y botones | Entrada del conductor | Calibración de ejes, identificación de botón y sentido de giro. |
+| Sistema VICON con marcadores | Seguimiento y referencia de la pista | Volumen calibrado, cuerpo rígido y marco común. |
+| PC de Simulink y estación de procesamiento GPU | Orquestación de hardware y servidores | Licencias, controladores GPU, puertos disponibles y red. |
+| Micrófono y salida de audio | Comandos y avisos al conductor | Dispositivo de entrada/salida, nivel y conectividad a API. |
+| Pista, señalización y bases CAD | Escenarios viales | Geometría, montaje estable y ubicación documentada. |
+| Cuatro ESP32, LEDs y electrónica de semáforos | Generación independiente de estados luminosos | Firmware específico de cada pinout, alimentación y red. |
+| Red Wi-Fi local | Comunicación con equipos y dispositivos | IP reales, subred, conectividad y reglas de firewall. |
+
+Las especificaciones nominales y los componentes del vehículo se documentan en [Plataforma y pista]({{ '/docs/pista.html' | relative_url }}). La cantidad de computadoras físicas puede variar con la configuración de laboratorio: los servicios tienen roles diferenciados, no necesariamente una máquina exclusiva por proceso.
+
+### 10.2. Herramientas de software, servicios y artefactos
+
+| Herramienta | Tarea | Producto requerido |
+|---|---|---|
+| MATLAB / Simulink / QUARC | Modelado, ejecución, control, interfaz QCar y TCP | SLX final, funciones MATLAB, licencia y soporte de target. |
+| Python / NumPy / SciPy / OpenCV | Visión, optimización ICP, sockets y tratamiento numérico | Entorno compatible y scripts Python. |
+| ONNX Runtime GPU / CUDA / cuDNN | Ejecución del detector | ONNX exacto entrenado y versiones compatibles. |
+| Roboflow / Google Colab / Ultralytics | Organización del dataset, etiquetas y entrenamiento YOLO | Dataset, clases, notebook y pesos exportados. |
+| Notebooks de predicción | Segmentación de pasadas, características, modelos y métricas | CSV, normalización y pesos de redes. |
+| VICON DataStream SDK | Extracción de transformaciones del cuerpo rígido | SDK, objeto configurado y calibración. |
+| Matplotlib | Comparación de estimaciones | Trayectorias y registros sincronizados. |
+| Groq / Whisper / sounddevice / soundfile / Edge TTS / Pygame | Captura, reconocimiento, interpretación y reproducción de voz | Credencial local, micrófono, internet y audios. |
+| Autodesk Inventor | Diseño de señalización y soporte | IPT, GLB y renders. |
+| Arduino IDE / ESP32 / Flask / requests | Firmware y panel de semáforos | Cuatro .ino, app.py, devices.json, plantilla, CSS y dependencias. |
+| HTML / CSS / JavaScript | Control y visualización de semáforos | Interfaz del panel. |
+| Git, GitHub Pages, Jekyll y Just the Docs | Documentación y entrega | Repositorio, código versionado y recursos enlazados. |
+
+### 10.3. Dependencias de reproducción y conservación de versiones
+
+La documentación del proyecto incluye código fuente y notebooks, pero para ejecutar el sistema se deben disponer además de los artefactos de entrenamiento y calibración correspondientes a la versión del SLX. No debe suponerse que todo archivo generado anteriormente es compatible con cualquier revisión. El checklist de reproducción distingue recursos presentes de dependencias que requieren recuperación o configuración local.
+
+| Artefacto | Requisito de consistencia |
+|---|---|
+| ONNX de detección | Nombre, tipo float32, forma de entrada, salida y correspondencia de clases con Simulink. |
+| `modelo_semaforos.mat` | Pesos, biases y normalización en el orden de las 13 características desplegadas. |
+| Pesos de señalamientos | Mantener orden de las 12 características y parámetros incrustados en la función MATLAB. |
+| `qcar_map_nodos.csv` y `qcar_map_edges.csv` | Mismo marco de VICON, columnas y unidades esperadas por cargar_mapa_qcar. |
+| Registros MAT y CSV | Distinguir entrenamiento, validación general y validación de semáforos; no mezclar Mux de distinto formato. |
+| Audios y credencial Groq | Recuperar los archivos MP3 requeridos; configurar variable de entorno local, no publicar secretos. |
+| Configuración TCP/IP y ESP32 | IP efectivas del laboratorio y puertos compatibles; no asumir que las IP históricas continúan vigentes. |
+| SLX y funciones | Conservar la versión de referencia (6) y documentar si se habilitan ramas antes deshabilitadas. |
+
+Los pesos ONNX y MAT externos, CSV finales y audios no se verificaron como parte de la última entrega de documentación. El enlace compartido por el equipo para los CSV de entrenamiento es [carpeta de Google Drive](https://drive.google.com/drive/folders/1qg7O7QODSx36XOUMc21Gq_52xBz2Oq1c); el acceso y contenido de esa carpeta requieren comprobación por el equipo. La descarga de la documentación no sustituye estos recursos de ejecución.
+
+## 11. Procedimiento de implementación e integración
+
+El siguiente orden reconstruye una secuencia reproducible de desarrollo e integración; complementa las 13 actividades del cronograma sin cambiar sus fechas ni afirmar que cada operación se realizó exactamente en este orden cronológico.
+
+<div class="met-flow"><span>Instrumentar pista</span><span>Calibrar hardware</span><span>Desarrollar percepción</span><span>Estimar pose</span><span>Entrenar predictores</span><span>Integrar control</span><span>Validar</span></div>
+
+| Etapa | Actividades de ingeniería | Comprobación antes de avanzar |
+|---|---|---|
+| Preparación del laboratorio | Construir circuito, señales CAD y semáforos; configurar red; calibrar VICON | Elementos estables, control semafórico y pose externa válida. |
+| Adquisición y teleoperación | Configurar QUARC, volante, RGB-D, IMU, encoder y LiDAR; comprobar signos y unidades | Movimiento manual acotado, mediciones coherentes y datos nuevos identificables. |
+| Detector visual | Capturar y etiquetar imágenes, entrenar YOLOv8, validar, exportar ONNX, ejecutar servidor JPEG | Clases y cajas correctas; inferencia recibida por Simulink. |
+| Distancia RGB-D | Proyectar región de caja a profundidad, filtrar valores inválidos y construir matriz 7 × 10 | Comparar distancias con referencias físicas y revisar casos sin profundidad. |
+| Localización | Calibrar wheel/gyro, desarrollar ICP con Huber, comparar trayectorias, implementar EKF | Marcos y secuencias compatibles; errores y rechazos interpretables. |
+| Mapa de carriles | Recorrer pista centrado, segmentar, remuestrear, fusionar nodos y exportar grafo | Continuidad, orientación, bifurcaciones y carga correcta en MATLAB. |
+| Datos de conducta | Registrar aproximaciones manuales con y sin infracción; exportar MAT a CSV | Etiquetas reproducibles, grupos y variables temporales consistentes. |
+| Predictores | Entrenar, comparar baselines, validar por pasada, exportar pesos y normalización | Inferencia MATLAB comparable al notebook con entradas de prueba. |
+| Control longitudinal | Integrar banderas, prioridad, estados y PI; calibrar márgenes | No aumentar petición del conductor; respetar solicitudes de detención. |
+| Control lateral | Implementar errores, Stanley, mezcla y tolerancias de cruce | Corrección con sentido correcto; salida limitada y comportamiento en bifurcaciones. |
+| Interacción | Integrar voz, botón, heartbeat, estados y audio | Cambio de modo y respuesta a pérdida de enlace; órdenes delimitadas. |
+| Integración final | Conectar selectores y basicQCarIO1; habilitar registro pertinente | Mando físico y feedback coherentes, seguridad experimental y registros legibles. |
+| Validación | Ejecutar casos A/B/C y comparar resultados | Métricas con denominadores explícitos y evidencia audiovisual. |
+
+### 11.1. Comprobaciones de integración y manejo de fallos
+
+La interoperabilidad es una parte fundamental de la metodología: el éxito independiente de los scripts no demuestra el funcionamiento de la cadena completa. Para cada enlace se deben contrastar dimensiones, tipo de dato, orden, unidades, frecuencia, vigencia y comportamiento ante pérdida de comunicación. La visión envía 60 float32 y `addDepth` construye 70 valores; las poses usan tres doubles; el ICP relativo incluye secuencias; el asistente envía un double de modo y las alertas seis bytes. Los contratos se encuentran en [Interfaces TCP/IP y scripts]({{ '/docs/interfaces.html' | relative_url }}).
+
+Se deben ejecutar pruebas de errores en condiciones controladas antes de utilizar un conductor: imagen vacía, detección atrasada, dato de distancia inválido, pose no actualizada, pérdida de escaneo, conexión TCP interrumpida, transcripción ambigua y conflicto entre órdenes. Estas comprobaciones constituyen recomendaciones de verificación; no se afirma haber ejecutado todos esos casos. La arquitectura incluye mecanismos de rechazo y recuperación documentados, pero el comportamiento completo depende de todas las ramas y de la dinámica física del QCar.
+
+### 11.2. Trazabilidad entre pruebas y productos del desarrollo
+
+| Nivel de verificación | Evidencia a conservar | Qué permite concluir |
+|---|---|---|
+| Componente | Parámetros, capturas de sensores, prueba de entradas/salidas | Medición o mando coherente en condiciones específicas. |
+| Algoritmo | Notebook, fórmulas, pesos, versión del script y métricas | Desempeño de un modelo o método en el conjunto evaluado. |
+| Interfaz | Captura Simulink, trazas TCP, forma de paquetes y pruebas de conexión | Interoperabilidad de procesos. |
+| Subsistema | Videos, señales de estado y gráficas de prueba | Funcionamiento físico de una función concreta. |
+| Sistema completo | Registros de vueltas, oportunidades de infracción, intervenciones y videos | Comparación descriptiva del prototipo dentro de su ODD. |
+
+La metodología no equipara una métrica de entrenamiento alta con ausencia de infracciones en circuito. En especial, se requiere distinguir mAP de detección, F1 de predicción, RMSE de pose, latencia de actuación y tasa de infracciones. Las metas originales se conservan como criterios; las métricas obtenidas se presentan en resultados. Una futura validación con varios conductores principiantes, sesiones independientes y condiciones distintas sería necesaria para estimar generalización y efecto sobre el usuario objetivo.
+
+
 ## Referencias de la metodología
 
 - Proyecto Terminal V4, Emanuel Iturbe Rebolledo y Diego Márquez Esqueda, Universidad Iberoamericana, 30 de noviembre de 2026: objetivos y alcance (pp. 6–9), justificación (p. 10), metodología y cronograma (pp. 12–13), análisis y requerimientos (pp. 14–20), testbed y arquitectura (pp. 21–24), validación (pp. 35–38).
