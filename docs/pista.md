@@ -175,6 +175,23 @@ La pista física proporciona escenarios controlados para evaluar percepción, pr
 
 Las señales y semáforos ofrecen referencias visuales para el detector; no envían directamente sus estados al controlador ADAS. El sistema de control de semáforos es una infraestructura auxiliar para establecer escenarios de prueba.
 
+### 1.8. Marco de referencia
+
+La navegación del QCar 1 utiliza un marco de referencia global fijo en el plano. La pose del vehículo se expresa como **[x, y, θ]**: la posición (x, y) en metros y la orientación θ (*yaw*) en radianes. θ se mide desde el eje X positivo y es positiva en sentido antihorario.
+
+<figure class="pista-figure"><a href="{{ '/assets/figuras/marco_referencia_qcar.png' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/figuras/marco_referencia_qcar.png' | relative_url }}" alt="Marco de referencia global del QCar 1"></a><figcaption><strong>Marco de referencia del QCar 1.</strong> Ejes globales y orientación inicial del vehículo en la pose [0 m, 0 m, π/2 rad].</figcaption></figure>
+
+El vehículo inicia en la pose **[0 m, 0 m, π/2 rad]**. Es decir, arranca en el origen y apunta hacia el eje Y positivo. La siguiente tabla resume la relación entre la orientación y la dirección del vehículo.
+
+| Orientación θ | Dirección del vehículo |
+|:--|:--|
+| 0 rad | Eje X positivo |
+| π/2 rad | Eje Y positivo (orientación inicial) |
+| π rad | Eje X negativo |
+| −π/2 rad | Eje Y negativo |
+
+Todas las estimaciones de pose y las referencias de navegación se expresan en este marco.
+
 ## 2. Diseño mecánico de los señalamientos
 
 Los modelos CAD se desarrollaron en Autodesk Inventor. La señalización vertical reproduce formas, colores y pictogramas de los elementos viales utilizados en el circuito. El diseño representado por los renders combina placas de distintas geometrías, postes perforados y bases de apoyo. La diferenciación visual entre las señales facilita su identificación mediante la cámara del QCar.
