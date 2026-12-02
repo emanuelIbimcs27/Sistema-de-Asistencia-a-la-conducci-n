@@ -80,30 +80,34 @@ La cámara RGB-D y el LiDAR proporcionan información del entorno; el encoder y 
 
 #### 1.3.1. Explorador interactivo del QCar 1
 
-Para comprender la relación entre la estructura física del vehículo y los subsistemas del ADAS, se incorpora un modelo didáctico interactivo con **26 componentes seleccionables**. Permite explorar el conjunto montado, visualizar la separación de sus piezas y aislar cada elemento para consultar su función. El visor complementa las fotografías reales y la ficha técnica: no sustituye las dimensiones del fabricante ni representa un despiece de servicio oficial.
+El explorador utiliza la geometría del paquete URDF de Quanser para el QCar de primera generación, convertida de las mallas STL a GLB. El conjunto se muestra en posición neutra con colores de visualización. Una fotografía del vehículo complementa las mallas para reconocer los detalles físicos que no están representados como piezas independientes.
 
 <style>
 .qcar-explorer-wrap{container-type:inline-size;border:1px solid #cedcde;border-radius:12px;overflow:hidden;background:#eef2ef;margin:1rem 0}
-.qcar-explorer-frame{display:block;width:100%;height:650px;border:0}
-@container (max-width: 650px){.qcar-explorer-frame{height:870px}}
+.qcar-explorer-frame{display:block;width:100%;height:720px;border:0}
+@container (max-width: 690px){.qcar-explorer-frame{height:920px}}
 .qcar-explorer-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:.7rem 0 1.1rem}
 </style>
 
-<div class="qcar-explorer-wrap"><iframe class="qcar-explorer-frame" title="Explorador interactivo de los componentes del Quanser QCar 1" src="{{ '/assets/qcar1/index.html' | relative_url }}" loading="lazy"></iframe></div>
+<div class="qcar-explorer-wrap"><iframe class="qcar-explorer-frame" title="Explorador del Quanser QCar 1 basado en las mallas del fabricante" src="{{ '/assets/qcar1-real/index.html' | relative_url }}" loading="lazy" allowfullscreen></iframe></div>
 
-<div class="qcar-explorer-actions"><a class="pista-download btn" href="{{ '/assets/qcar1/index.html' | relative_url }}" target="_blank" rel="noopener">Abrir visor en una pestaña</a><a class="pista-download btn" href="{{ '/assets/qcar1/QCar1.glb' | relative_url }}" download>Descargar modelo GLB</a><a class="pista-download btn" href="{{ '/qcar1-3d/' | relative_url }}">Ficha de exploración 3D</a></div>
+<div class="qcar-explorer-actions"><a class="pista-download btn" href="{{ '/assets/qcar1-real/index.html' | relative_url }}" target="_blank" rel="noopener">Abrir visor en una pestaña</a><a class="pista-download btn" href="{{ '/assets/qcar1-real/QCar1.glb' | relative_url }}" download>Descargar conjunto GLB</a><a class="pista-download btn" href="{{ '/qcar1-3d/' | relative_url }}">Ficha de exploración 3D</a></div>
 
-**Cómo utilizar el explorador:** arrastra el vehículo para cambiar la orientación, selecciona una pieza directamente en el dibujo o en la lista, usa **Aislar pieza** para examinarla sin el resto del conjunto y mueve **Separación de piezas** para visualizar su posición relativa. Los controles de acercamiento, giro horizontal y restablecimiento permiten ajustar la vista.
+**Cómo utilizar el explorador:** selecciona **Modelo 3D** para girar el vehículo y acercarte, o **Fotografía del vehículo** para consultar los marcadores sobre la imagen. El selector permite localizar componentes; el botón **Aislar pieza** está disponible únicamente para las ocho mallas separadas (cuerpo, LiDAR, cuatro ruedas y dos soportes de dirección). Los sensores sin malla independiente se localizan mediante marcadores basados en el URDF. No se incluye una vista explosionada.
 
-| Conjunto representado | Componentes del visor | Relación con la implementación |
+| Conjunto | Representación en el visor | Relación con el ADAS |
 |:--|:--|:--|
-| Mecánica y actuación | Chasis, cuatro ruedas, motor, transmisión, servo, batería y plataforma superior | Tracción, dirección, geometría del modelo y alimentación |
-| Electrónica | Tarjeta de E/S, Jetson TX2 y pantalla de diagnóstico | Adquisición, cómputo embarcado e interfaz con sensores y actuadores |
-| Percepción | Soporte de sensores, RealSense D435, LiDAR 2D y cuatro cámaras CSI | RGB-D para detección y distancia; LiDAR para ICP; cámaras CSI disponibles, sin atribuirles uso en la cadena final |
-| Estimación de movimiento | Encoder e IMU | Medición de avance y giro, odometría y fusión sensorial |
-| Señalización | Faros, luces de freno, reversa y direccionales | Indicadores gestionados mediante `basicQCarIO1` |
+| Estructura | Cuerpo del vehículo (malla agrupada) | Soporte mecánico y montaje de sensores |
+| Rodadura y dirección | Cuatro ruedas y dos soportes de dirección (mallas aislables) | Geometría de movimiento y actuación lateral |
+| LiDAR 2D | Malla independiente y marcador | Nubes de puntos para odometría ICP |
+| RealSense D435 | Marcador 3D y fotografía | Detección y estimación de distancia RGB-D |
+| IMU | Marcador 3D | Medición inercial y localización |
+| Cámaras CSI | Cuatro marcadores 3D | Equipamiento disponible; no implica su uso en la cadena final |
+| Suspensión, defensa y altavoz | Marcadores en fotografía | Identificación de detalles físicos |
 
-El explorador utiliza geometría triangular local y JavaScript sobre Canvas 2D para proyectar el modelo en tres dimensiones. El archivo GLB es una exportación descargable del conjunto; no es necesario cargarlo para utilizar el visor. La separación es ilustrativa y no constituye una instrucción de desmontaje físico. Consulta [Arquitectura en Simulink]({{ '/docs/arquitectura.html' | relative_url }}) y [Percepción por cámara]({{ '/docs/percepcion.html' | relative_url }}) para seguir las conexiones y algoritmos reales.
+El visor utiliza `model-viewer` 4.1.0 incluido localmente y necesita un navegador compatible con WebGL. La fuente de la geometría es el [paquete qcar de Quanser](https://github.com/quanser/urdf_representations/tree/071f9a66eada8318adff5815bb0302f38ac8b1a0/qcar). Se conservan los STL, el URDF, los GLB y las licencias: [licencia Quanser BSD-3-Clause]({{ '/assets/qcar1-real/LICENCIA-Quanser.txt' | relative_url }}) y [licencia del visor]({{ '/assets/qcar1-real/LICENCIA-visor.txt' | relative_url }}). Las mallas corresponden a una representación de simulación; no constituyen un despiece de fabricación ni garantizan que todos los componentes internos estén modelados individualmente.
+
+Consulta [Arquitectura en Simulink]({{ '/docs/arquitectura.html' | relative_url }}) y [Percepción por cámara]({{ '/docs/percepcion.html' | relative_url }}) para seguir las conexiones y algoritmos reales.
 
 ### 1.4. Geometría y conversión de mediciones
 
