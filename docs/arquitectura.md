@@ -97,7 +97,7 @@ Código: [addDepth (.m)]({{ '/assets/arquitectura/matlab/addDepth.m' | relative_
 
 ## Localización y estimación
 
-El proyecto desarrolla tres fuentes de trayectoria y una rama de fusión; VICON aporta una referencia externa y también se utiliza directamente en el control de carril. La odometría visual aparece en el SLX, pero está comentada. No se considera parte de la ruta activa.
+El proyecto desarrolla tres fuentes de trayectoria y una rama de fusión; VICON aporta una referencia externa y también se utiliza directamente en el control de carril (solo para validar el controlador pues al final se cambia por la pose basada en EKF). La odometría visual aparece en el SLX, pero está comentada. No se considera parte de la ruta activa.
 
 <figure class="q-evidence"><a href="{{ '/assets/arquitectura/diagramas/localizacion.svg' | relative_url }}" target="_blank" rel="noopener"><img loading="lazy" src="{{ '/assets/arquitectura/diagramas/localizacion.svg' | relative_url }}" alt="Figura 7. Relación entre la odometría por rueda y giroscopio, ICP, EKF, VICON y el control lateral"></a><figcaption>Figura 7. Relación entre la odometría por rueda y giroscopio, ICP, EKF, VICON y el control lateral · Seleccionar para ampliar.</figcaption></figure>
 
