@@ -16,10 +16,10 @@ permalink: /en/docs/qcar-3d/
 
 Inspect the 26-component illustrative vehicle model. Rotate the assembly, isolate parts and use the exploded view. The existing embedded viewer is shared with the Spanish edition; its internal labels may remain in Spanish.
 
-<iframe src="{{ '/assets/qcar1/index.html' | relative_url }}" title="QCar 1 interactive explorer" style="width:100%;height:750px;border:0" loading="lazy"></iframe>
+<iframe src="{{ '/assets/qcar1-real/index.html' | relative_url }}" title="QCar 1 interactive explorer" style="width:100%;height:750px;border:0" loading="lazy"></iframe>
 
 
 ## Related resources
 
-- [Download GLB]({{ '/assets/qcar1/QCar1.glb' | relative_url }})
-- [Open standalone viewer]({{ '/assets/qcar1/index.html' | relative_url }})
+- [Download GLB]({{ '/assets/qcar1-real/QCar1.glb' | relative_url }})
+- [Open standalone viewer]({{ '/assets/qcar1-real/index.html' | relative_url }})
